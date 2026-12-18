@@ -1,0 +1,4068 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIO-MECHA V6.3 · 3D</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 10px; background: #06131c; color: #e2f1f8; font: 13px system-ui, -apple-system, sans-serif; overflow-x: hidden; }
+    [hidden] { display: none !important; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+    button, select, input { background: #0d2230; color: #e2f1f8; border: 1px solid #2b4c63; border-radius: 6px; padding: 5px 9px; font-size: 12px; }
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: #22d3ee; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .panel { background: #091a26; border: 1px solid #1e3a4c; border-radius: 10px; padding: 10px; }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 6px; font-size: 12px; color: #9ec0d4; }
+    .guide-box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid #0e7490; background: #072030; color: #a5f3fc; font-size: 12px; }
+    .phase-pill { padding: 3px 8px; border-radius: 999px; border: 1px solid #27475c; font-size: 11px; color: #8fb1c5; }
+    .phase-pill.active { border-color: #22d3ee; color: #22d3ee; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 224px 1fr 242px; gap: 10px; margin-top: 8px; align-items: start; }
+    .side { display: grid; gap: 6px; border-color: #1f485e; box-shadow: inset 0 0 24px rgba(14, 116, 144, 0.14); }
+    .hp-big { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .bs { color: #2dd4bf; }
+    .vk { color: #fb7185; }
+    .meter { width: 100%; height: 7px; border-radius: 999px; background: #07131c; border: 1px solid #1e3b4d; overflow: hidden; margin: 3px 0; }
+    .meter > i { display: block; height: 100%; transition: width 0.2s ease; }
+    .meter.bs > i { background: linear-gradient(90deg, #06b6d4, #2dd4bf); }
+    .meter.vk > i { background: linear-gradient(90deg, #e11d48, #fb7185); }
+    .meter.org > i { background: linear-gradient(90deg, #0ea5e9, #34d399); }
+    .owner-badge { padding: 4px 8px; border-radius: 6px; border: 1px solid #2dd4bf; background: #072030; color: #5eead4; font-size: 11px; font-weight: 700; }
+    .dice-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: 6px; background: #0d2230; border: 1px solid #234257; border-left: 3px solid #2dd4bf; font-size: 12px; cursor: pointer; }
+    .dice-row.is-locked { border-color: #f43f5e; border-left-color: #f43f5e; color: #fda4af; }
+    .organ-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .organ-card { text-align: left; padding: 8px; border-radius: 8px; background: #0c212f; border: 1px solid #214459; }
+    .organ-card.active { border-color: #2dd4bf; box-shadow: inset 0 0 0 1px #2dd4bf; }
+    .organ-group { font-size: 10px; text-transform: uppercase; color: #67e8f9; }
+    .organ-vuln { font-size: 10px; color: #fcd34d; margin-top: 2px; }
+    .strip { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+    .card { min-width: 168px; padding: 8px; border-radius: 8px; background: #0e2433; border: 1px solid #2a4f66; border-left: 3px solid #2dd4bf; cursor: pointer; }
+    .card.agent { min-width: 215px; border-color: #e11d48; border-left: 4px solid #f59e0b; background: linear-gradient(135deg, #271322, #112230); }
+    .card.vk-item { border-color: #be123c; border-left-color: #fb7185; background: #22111d; }
+    .card.is-selected { outline: 2px solid #f59e0b; }
+    .armor { display: inline-block; padding: 1px 6px; margin: 4px 0; border-radius: 999px; background: #4c1d2d; color: #fda4af; font-size: 11px; }
+    .toxin-box { margin-top: 6px; padding-top: 8px; border-top: 1px dashed #3b5266; display: grid; gap: 6px; }
+    .toxin-box button { width: 100%; text-align: left; border-color: #9f1239; background: #27111e; color: #fecdd3; }
+    .trace-box { margin-top: 6px; padding: 8px; border: 1px solid #334155; border-radius: 8px; background: #07131c; font-size: 11px; line-height: 1.45; max-height: 200px; overflow: auto; }
+    .dlc-chip { padding: 4px 8px; border-radius: 6px; border: 1px solid #5b2140; background: #1d1020; color: #f5d0fe; font-size: 11px; }
+    dialog { max-width: 780px; width: 92vw; border: 1px solid #2b4c63; border-radius: 10px; background: #091a26; color: #e2f1f8; padding: 14px; }
+    .opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: 10px 0; }
+    .opt-grid label { display: grid; gap: 4px; font-size: 12px; color: #b8d4e3; }
+    .locked-region { pointer-events: none; opacity: 0.55; }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .organ-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+
+  <style id="v62Style">
+    /* ===== V6.2: nền, panel trong suốt, bố cục ===== */
+    :root { --tilt: 46deg; --bg-image: radial-gradient(ellipse at 15% 0%, #0b3a4f 0%, transparent 55%), radial-gradient(ellipse at 95% 100%, #3b0f2a 0%, transparent 50%), #06131c; }
+    html, body { background: var(--bg-image) fixed; background-size: cover; min-height: 100vh; transition: background .4s; }
+    .panel { background: rgba(9, 26, 38, 0.84); }
+    .grid { align-items: stretch; }
+    .panel.side { display: flex; flex-direction: column; gap: 6px; }
+    .match-over .dice-tray, .match-over #bsHandBox, .match-over #vkHandBox, .match-over #organButtons, .match-over #vkField { pointer-events: none; }
+
+    /* ===== Nút kết thúc lượt hai bên ===== */
+    .endturn-wrap { margin-top: auto; position: sticky; bottom: 10px; padding-top: 14px; }
+    .btn-end { width: 100%; padding: 13px 10px; font-size: 14px; font-weight: 800; letter-spacing: .5px; border-radius: 10px; color: #fff; border: 2px solid transparent; box-shadow: 0 6px 0 rgba(0,0,0,.45), 0 10px 18px rgba(0,0,0,.4); transition: transform .12s, box-shadow .12s; }
+    .btn-end small { display: block; font-size: 10px; font-weight: 600; opacity: .85; letter-spacing: 0; }
+    .btn-end:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-end:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
+    .btn-end.bs-end { background: linear-gradient(180deg, #0e9aa7, #0b6f80); border-color: #2dd4bf; }
+    .btn-end.vk-end { background: linear-gradient(180deg, #e11d48, #9f1239); border-color: #fb7185; }
+
+    /* ===== Xí ngầu 3D ===== */
+    .dice-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 4px; justify-items: center; padding: 8px 0 4px; }
+    .die-cell { --d: 46px; display: grid; justify-items: center; gap: 5px; width: 100%; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .die-scene { position: relative; width: var(--d); height: var(--d); perspective: 360px; }
+    .die-scene::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -9px; height: 9px; border-radius: 50%; background: rgba(0,0,0,.6); filter: blur(4px); }
+    .die-hop { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .die-hop.hop { animation: dieHop .95s cubic-bezier(.3,.7,.4,1); }
+    @keyframes dieHop { 0% { transform: translateY(0) scale(1); } 28% { transform: translateY(-30px) scale(1.12); } 58% { transform: translateY(0) scale(1); } 74% { transform: translateY(-7px); } 100% { transform: translateY(0); } }
+    .cube { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.2,.8,.2,1); }
+    .face { --c1: #0e7490; --c2: #0b4f66; position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 0; border-radius: 10px; backface-visibility: hidden; color: #fff; text-align: center; line-height: 1; background: linear-gradient(145deg, var(--c1), var(--c2)); border: 1.5px solid rgba(255,255,255,.28); box-shadow: inset 0 0 14px rgba(255,255,255,.12), inset 0 -6px 10px rgba(0,0,0,.25); }
+    .die-vk .face { --c1: #be123c; --c2: #7f1233; }
+    .face.hard { --c1: #92400e; --c2: #451a03; }
+    .face .pip { position: absolute; top: 3px; left: 5px; font-size: 9px; font-weight: 800; opacity: .75; }
+    .face .ico { font-size: 19px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+    .face .code { font-size: 8px; font-weight: 800; letter-spacing: .3px; margin-top: 2px; }
+    .face.f1 { transform: translateZ(calc(var(--d) / 2)); }
+    .face.f6 { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
+    .face.f2 { transform: rotateY(90deg) translateZ(calc(var(--d) / 2)); }
+    .face.f5 { transform: rotateY(-90deg) translateZ(calc(var(--d) / 2)); }
+    .face.f3 { transform: rotateX(90deg) translateZ(calc(var(--d) / 2)); }
+    .face.f4 { transform: rotateX(-90deg) translateZ(calc(var(--d) / 2)); }
+    .die-cell:hover .die-scene { filter: brightness(1.18); }
+    .die-cell.is-locked .face { box-shadow: inset 0 0 0 2px #f43f5e, inset 0 0 14px rgba(244,63,94,.45); }
+    .die-cell.unrolled .die-scene { opacity: .6; filter: saturate(.35); }
+    .die-cell.unrolled .die-scene::before { content: "?"; position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 0 10px #000; pointer-events: none; }
+    .die-cap { display: grid; justify-items: center; font-size: 10px; line-height: 1.25; color: #9ec0d4; }
+    .die-cap .die-code { font-weight: 700; color: #c9e4f2; }
+    .die-cap .die-state { font-size: 9px; font-weight: 800; color: #5eead4; }
+    .die-vk .die-cap .die-state { color: #fda4af; }
+    .die-cell.is-locked .die-state { color: #f87171; }
+
+    /* ===== Bàn đấu 3D ===== */
+    .stage-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin: 0; }
+    .stage3d { perspective: 1050px; perspective-origin: 50% 8%; margin-bottom: 26px; }
+    .board3d { position: relative; transform-style: preserve-3d; transform: rotateX(var(--tilt)); transform-origin: 50% 100%; display: grid; gap: 12px; padding: 20px 16px 16px; border-radius: 18px; border: 2px solid rgba(45,212,191,.45);
+      background:
+        linear-gradient(rgba(34,211,238,.09) 1px, transparent 1px) 0 0 / 46px 46px,
+        linear-gradient(90deg, rgba(34,211,238,.09) 1px, transparent 1px) 0 0 / 46px 46px,
+        radial-gradient(ellipse at 50% 0%, rgba(251,113,133,.22), transparent 62%),
+        radial-gradient(ellipse at 50% 100%, rgba(45,212,191,.24), transparent 62%),
+        linear-gradient(#0a2230, #06151f);
+      box-shadow: 0 0 0 4px #04101a, 0 0 46px rgba(34,211,238,.18); }
+    .board3d::before, .board3d::after { content: ""; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; }
+    .board3d::before { background: #07202d; border: 2px solid #12495e; transform: translateZ(-13px); }
+    .board3d::after { background: #030c13; border: 2px solid #0b2f40; transform: translateZ(-26px); box-shadow: 0 40px 50px rgba(0,0,0,.65); }
+    .board3d > * { transform-style: preserve-3d; }
+    .zone-label { text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    .zone-label.zl-vk { color: #fb7185; }
+    .zone-label.zl-bs { color: #2dd4bf; }
+    .front-line { height: 0; border-top: 2px dashed rgba(251,191,36,.55); position: relative; }
+    .front-line span { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: #0a2230; padding: 0 10px; font-size: 10px; font-weight: 800; color: #fbbf24; letter-spacing: 2px; }
+    #vkField { min-height: 112px; justify-content: center; padding-top: 34px; align-items: flex-end; }
+    #vkField:empty::before { content: "— sân trống —"; color: #4b6b7d; align-self: center; }
+    .board3d .card.agent { min-width: 0; flex: 1 1 128px; max-width: 168px; position: relative; transform-origin: 50% 100%; transform: translateZ(8px) rotateX(calc(var(--tilt) * -1)); transition: transform .22s; text-align: center; box-shadow: 0 14px 18px rgba(0,0,0,.45); }
+    .board3d .card.agent:hover { transform: translateZ(30px) rotateX(calc(var(--tilt) * -1)); }
+    .board3d .card.agent.is-selected { outline: 2px solid #f59e0b; box-shadow: 0 0 22px rgba(245,158,11,.55), 0 14px 18px rgba(0,0,0,.45); }
+    .board3d .card.agent.is-clone { border-style: dashed; }
+    .vk-ico { font-size: 26px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+    .vk-stats { display: flex; justify-content: center; gap: 6px; align-items: center; font-size: 12px; margin-top: 3px; }
+    .board3d .organ-grid { gap: 8px; }
+    .board3d .organ-card { position: relative; transform: translateZ(10px); transition: transform .22s, box-shadow .22s, border-color .2s; background: linear-gradient(180deg, #123246, #0a202e); box-shadow: 0 10px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); }
+    .board3d .organ-card:hover { transform: translateZ(24px); }
+    .board3d .organ-card.active { transform: translateZ(22px); border-color: #2dd4bf; box-shadow: 0 0 24px rgba(45,212,191,.6), 0 12px 16px rgba(0,0,0,.5), inset 0 0 0 1px #2dd4bf; }
+    .organ-ico { font-size: 24px; line-height: 1; margin-bottom: 2px; }
+    .organ-card.low { border-color: #f59e0b; }
+    .organ-card.low .meter.org > i { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .organ-card.down { border-color: #7f1d1d; filter: grayscale(.85); }
+    .organ-card.down .org-lp { color: #f87171; font-weight: 800; }
+    .org-lp { font-size: 11px; color: #9ec0d4; }
+    body.flat3d { --tilt: 0deg; }
+    .tilt-ctl { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #9ec0d4; }
+    .tilt-ctl input { padding: 0; width: 90px; }
+    #bgNameTag { font-size: 11px; color: #67e8f9; }
+    @media (max-width: 980px) { .dice-tray { grid-template-columns: repeat(5, 1fr); } .endturn-wrap { position: static; } }
+    @media (max-width: 560px) { .dice-tray { grid-template-columns: repeat(3, 1fr); } .board3d .card.agent { flex-basis: 110px; } }
+    @media (prefers-reduced-motion: reduce) { .cube { transition-duration: .01s; } .die-hop.hop { animation: none; } }
+  </style>
+  <style id="v63Style">
+    /* nút bị khung 3D che: khung trong suốt không nhận chuột, chỉ mặt bàn nhận */
+    .stage3d { pointer-events: none; position: relative; z-index: 1; }
+    .board3d { pointer-events: auto; }
+    #v6Arena main > .row, .stage-head { position: relative; z-index: 8; }
+    .card.used, .dlc-chip.used { opacity: .42; filter: grayscale(.6); }
+    .dlc-chip:disabled { cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div id="v2Toolbar" class="row">
+    <button type="button" id="btnOpenRuleOptions">Option luật chơi</button>
+    <button type="button" id="btnImportJson">Nhập JSON</button>
+    <input type="file" id="jsonFileInput" accept=".json,application/json" hidden />
+    <button type="button" id="btnExportJson">Xuất JSON</button>
+    <button type="button" id="btnOpenLibrary">Thư viện thông số</button>
+    <button type="button" id="btnToggleRules">Ẩn/Hiện Luật</button>
+    <select id="playModeSelect" title="Chọn chế độ chơi">
+      <option value="PVP">Chế độ: 2 người (tự điều khiển)</option>
+      <option value="AI_VK">Chế độ: Đánh với máy — Máy cầm VK</option>
+      <option value="AI_BS">Chế độ: Đánh với máy — Máy cầm BS</option>
+    </select>
+    <button type="button" id="btnRunProAiNow">Máy (VK) đi &amp; chốt lượt</button>
+    <button type="button" id="btnChangeBg" title="Đổi hình nền (bấm liên tục để chuyển)">🖼 Đổi hình nền</button>
+    <button type="button" id="btnUploadBg" title="Dùng ảnh của bạn làm nền">📁 Ảnh nền của tôi</button>
+    <input type="file" id="bgFileInput" accept="image/*" hidden />
+    <span id="bgNameTag"></span>
+    <button type="button" id="btnToggle3D" title="Bật/tắt góc nhìn 3D của bàn đấu">Bàn 3D: Bật</button>
+    <label class="tilt-ctl" title="Độ nghiêng của bàn đấu">Nghiêng <input type="range" id="tiltRange" min="0" max="62" value="46" /></label>
+  </div>
+
+  <section id="v2RulesPanel" class="panel">
+    <div class="row" style="margin:0;">
+      <span data-phase="1" class="phase-pill active">01 // NẠP BÀI</span>
+      <span data-phase="2" class="phase-pill">02 // QUÉT XÚC XẮC</span>
+      <span data-phase="3" class="phase-pill">03 // CẤY MẪU LAB</span>
+      <span data-phase="4" class="phase-pill">04 // PHÁC ĐỒ &amp; COMBO</span>
+      <span data-phase="5" class="phase-pill">05 // ĐỘT BIẾN &amp; CHỐT</span>
+    </div>
+    <div class="rules-grid">
+      <div><strong>Bộ 60 lá:</strong> 14 Tác nhân (M01–M14), 34 Thuốc (D01–D24), 12 Hỗ trợ/Phản đòn (S01–S06).</div>
+      <div><strong>BS (1–6):</strong> 1 IV (+1 DMG) · 2 COMBO (≥2) · 3 LAB (rút/2 gỡ Giáp) · 4 TEAM (Khay B/+200 LP) · 5 AMR (khóa, cặp +1 Giáp) · 6 TOX (khóa, ≥3 +1 Độc thận).</div>
+      <div><strong>VK (1–6):</strong> 1 EXO (100%/50%, trần 2) · 2 ENDO (≥2 mặt 2, HP×k) · 3 CLONE (1/lượt) · 4 DYSB (1/lượt) · 5 AMR_DOWN (khóa, cặp -1 Giáp) · 6 STERILE (khóa, ≥3 mất lượt).</div>
+    </div>
+    <div id="activeModeGuideBox" class="guide-box"></div>
+  </section>
+
+  <div id="vkSelectedActionBar" class="panel row" hidden>
+    <strong id="vkSelectedLabel">VK đang chọn: —</strong>
+    <button type="button" id="btnVkTriggerEndo">Kích hoạt Nội độc tố từ VK này</button>
+    <button type="button" id="btnVkTriggerExo">Kích hoạt Ngoại độc tố lên cơ quan đích</button>
+    <button type="button" id="btnVkStripArmor">Dùng 2 LAB gỡ 1 Giáp VK này</button>
+  </div>
+  <section id="v6Arena" class="grid">
+    <aside class="panel side">
+      <strong class="bs">PHE BS // DICE</strong>
+      <div>HP GỐC BS</div>
+      <div id="bsHpReadout" class="hp-big bs">10.000</div>
+      <div class="meter bs"><i id="bsHpBar" style="width:100%"></i></div>
+      <div id="bsDiceSummary"></div>
+      <div id="bsDiceOwnerBadge" class="owner-badge"></div>
+      <div id="bsDiceList" class="dice-tray die-bs"></div>
+      <button type="button" id="btnRollBsDice">Đổ 5 viên BS</button>
+      <button type="button" id="btnCallLabCard">Gọi thẻ LAB (rút 1 lá)</button>
+      <button type="button" id="btnCallComboCard">Gọi thẻ COMBO (≥ 2 COMBO)</button>
+      <button type="button" id="btnLabStripArmor">Dùng 2 mặt LAB gỡ 1 Giáp</button>
+      <button type="button" id="btnTeamTrayB">TEAM: Đánh dấu → Khay B</button>
+      <button type="button" id="btnTeamHeal">TEAM: Hồi +200 LP</button>
+      <div class="endturn-wrap"><button type="button" id="btnEndTurn" class="btn-end bs-end">⏭ KẾT THÚC LƯỢT<small>nút bên phe BS</small></button></div>
+    </aside>
+
+    <main class="panel" style="display:grid;gap:10px;">
+      <div class="row" style="justify-content:space-between;margin:0;">
+        <div>
+          <strong class="bs">BIO-MECHA V6.3 3D // SÀN ĐẤU 3 CHẾ ĐỘ, 2 BS &amp; ĐỘC LỰC</strong>
+          <div style="font-size:11px;color:#8fb1c5;">Nhấn vào thẻ VK trên sân để mở tùy chọn kích hoạt. Toàn bộ tùy chỉnh nằm trong Option luật chơi.</div>
+        </div>
+        <div class="row" style="margin:0;">
+          <span id="v6TurnReadout"></span>
+          <button type="button" id="btnNewMatch">Nạp ván mới</button>
+          <button type="button" id="btnSwapDoctor">Đổi Bác sĩ A ↔ B</button>
+          <button type="button" id="btnFinishDoctorShift"></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="stage-head">
+          <strong>SÀN ĐẤU 3D</strong>
+          <span id="selectedOrganText" class="bs"></span>
+          <span id="vkCountText"></span>
+        </div>
+        <div class="stage3d" id="stage3d">
+          <div class="board3d" id="board3d">
+            <div class="zone-label zl-vk">☣ vùng vi khuẩn · trần tối đa 5 VK ☣</div>
+            <div id="vkField" class="strip"></div>
+            <div class="front-line"><span>TUYẾN GIAO TRANH</span></div>
+            <div id="organButtons" class="organ-grid"></div>
+            <div class="zone-label zl-bs">✚ 5 cơ quan đích · 2.000 LP mỗi cơ quan ✚</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="row" style="justify-content:space-between;margin:0;">
+          <strong id="activeDoctorTitle" class="bs"></strong>
+          <div class="row" style="margin:0;">
+            <button type="button" id="btnCastBsCards">Phóng thẻ / Combo đã chọn</button>
+            <button type="button" id="btnPickTrayB">Nhặt lá khay chờ lên tay</button>
+          </div>
+        </div>
+        <div id="bsHandBox" class="strip"></div>
+        <div class="row" style="justify-content:space-between;font-size:12px;color:#9ec0d4;">
+          <span id="trayBBox"></span>
+          <span id="doctorBBox"></span>
+        </div>
+      </div>
+
+      <div>
+        <div class="row" style="justify-content:space-between;margin:0;">
+          <strong id="vkHandTitle" class="vk"></strong>
+          <button type="button" id="btnCastVkCard">Phóng thẻ độc lực VK đã chọn</button>
+        </div>
+        <div id="vkHandBox" class="strip"></div>
+        <div id="dlcAiStrip" class="strip"></div>
+      </div>
+
+      <div>
+        <strong>NHẬT KÝ TRẬN ĐẤU</strong>
+        <div id="battleLog" style="max-height:130px;overflow:auto;font-size:12px;color:#b8d4e3;margin-top:4px;"></div>
+      </div>
+    </main>
+
+    <aside class="panel side">
+      <strong class="vk">PHE VK // DICE</strong>
+      <div>HP GỐC VK</div>
+      <div id="vkHpReadout" class="hp-big vk">40</div>
+      <div class="meter vk"><i id="vkHpBar" style="width:100%"></i></div>
+      <div id="vkDiceSummary"></div>
+      <div id="vkDiceList" class="dice-tray die-vk"></div>
+      <div id="vkAiRollTrace" class="trace-box"></div>
+      <button type="button" id="btnRollVkDice">Đổ 5 viên VK</button>
+      <button type="button" id="btnCloneVk">Gọi thẻ Nhân bản (mặt 3)</button>
+      <button type="button" id="btnDysbiosis">Loạn khuẩn đổi 5 lá (mặt 4)</button>
+      <div class="toxin-box">
+        <strong class="vk">ĐỘC LỰC VK (GIỚI HẠN / LƯỢT)</strong>
+        <span id="vkVirulenceCounter"></span>
+        <button type="button" id="btnEndotoxinCard">Thẻ Nội độc tố (≥2 mặt 2, HP×k)</button>
+        <button type="button" id="btnExotoxinCard">Thẻ Ngoại độc tố (100%/50%, trần 2)</button>
+      </div>
+      <div class="endturn-wrap"><button type="button" id="btnEndTurnR" class="btn-end vk-end">⏭ KẾT THÚC LƯỢT<small>nút bên phe VK</small></button></div>
+    </aside>
+  </section>
+
+  <dialog id="v6RuleOptionsModal">
+    <div class="row" style="justify-content:space-between;margin:0 0 8px;">
+      <strong>OPTION LUẬT CHƠI &amp; THÔNG SỐ TÙY CHỈNH</strong>
+      <button type="button" id="btnCloseRuleOptions">Đóng</button>
+    </div>
+    <div class="opt-grid">
+      <label>Gói Option luật
+        <select id="v2RuleOption">
+          <option value="v6_custom">Tùy chỉnh V6.1 (cân bằng chuẩn)</option>
+          <option value="tactical_4">Chiến thuật 1: Diệt 4 ca chuẩn (M01–M08)</option>
+          <option value="tactical_icu">Ca trực ICU (2 BS luân phiên bắt buộc)</option>
+          <option value="tactical_organ">Đột kích Cơ quan (Organ Siege — sập 2 cơ quan)</option>
+          <option value="puzzle_1">Giải đố Đề 1: Phá Giáp CRAB M09 (2 lượt)</option>
+          <option value="puzzle_2">Giải đố Đề 2: M08 + M03 (3 lượt, tay cố định)</option>
+        </select>
+      </label>
+      <label>Chế độ chơi
+        <select id="v6ModeSelect">
+          <option value="2bs_ai">2 BS vs VK AI (TEAM chuyền Khay B + hồi LP)</option>
+          <option value="bs_vk">BS vs VK (2 người — TEAM chỉ hồi LP)</option>
+          <option value="vk_ai">VK vs BS AI (TEAM chỉ hồi LP)</option>
+        </select>
+      </label>
+      <label>Điều kiện thắng
+        <select id="v6WinRuleSelect">
+          <option value="base_hp">Đánh hết HP gốc tùy chỉnh</option>
+          <option value="kill_count">Tiêu diệt đủ số VK tùy chỉnh</option>
+          <option value="organ_down">Đánh sập số cơ quan đích</option>
+        </select>
+      </label>
+      <label>HP gốc BS <input id="cfgHpBs" type="number" min="100" value="10000" /></label>
+      <label>HP gốc VK <input id="cfgHpVk" type="number" min="1" value="40" /></label>
+      <label>Số VK cần diệt <input id="cfgKills" type="number" min="1" value="4" /></label>
+      <label>Số cơ quan sập <input id="cfgOrgansDown" type="number" min="1" max="5" value="2" /></label>
+      <label>Trần tay x <input id="cfgHandCap" type="number" min="1" max="15" value="5" /></label>
+      <label>Hệ số Nội độc tố k <input id="kFactor" type="number" min="1" value="35" /></label>
+      <label>Phạt 2 Độc thận (BS) <input id="cfgToxPenalty" type="number" min="0" value="800" /></label>
+      <label>Phạt 2 Khử trùng (VK) <input id="cfgSterilePenalty" type="number" min="0" value="4" /></label>
+      <label>Giới hạn đánh độc lực / lượt <input id="vkVirulenceCap" type="number" min="1" max="10" value="2" /></label>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin:8px 0 0;">
+      <button type="button" id="btnApplyAllRules" style="border-color:#22d3ee;color:#22d3ee;font-weight:700;">Áp dụng</button>
+    </div>
+  </dialog>
+
+  <dialog id="v2LibraryModal">
+    <div class="row" style="justify-content:space-between;margin:0 0 8px;">
+      <strong>THƯ VIỆN THÔNG SỐ // BỘ 60 LÁ, COMBO &amp; DLC AI01–AI08</strong>
+      <button type="button" id="btnCloseLibrary">Đóng</button>
+    </div>
+    <div class="row">
+      <button type="button" data-libtab="agents">Tác nhân (14)</button>
+      <button type="button" data-libtab="drugs">Thuốc (34)</button>
+      <button type="button" data-libtab="supports">Hỗ trợ (12)</button>
+      <button type="button" data-libtab="combos">Combo (10)</button>
+      <button type="button" data-libtab="dlc">DLC AI (8)</button>
+    </div>
+    <div id="v2LibraryBody" style="max-height:55vh;overflow:auto;font-size:12px;line-height:1.5;"></div>
+  </dialog>
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const cnt = (dice, p) => dice.filter((d) => d.label.startsWith(p)).length;
+    const isHard = (s) => /^([56])\s·/.test(String(s || "").trim());
+
+    const BS_FACES = [
+      "1 · IV (Tiêm truyền)", "2 · COMBO (Ghép 2 lá)", "3 · LAB (Cấy mẫu)",
+      "4 · TEAM (Hội chẩn)", "5 · AMR (Đột biến AMR)", "6 · TOX (Độc thận)"
+    ];
+    const VK_FACES = [
+      "1 · EXO (Ngoại độc tố)", "2 · ENDO (Nội độc tố)", "3 · CLONE (Nhân bản)",
+      "4 · DYSB (Loạn khuẩn)", "5 · AMR_DOWN (Ức chế AMR)", "6 · STERILE (Khử trùng)"
+    ];
+    const freshDice = (faces) => [0, 1, 2, 3, 4].map((i) => ({ label: faces[i], locked: false }));
+
+    const ORG_META = {
+      "Phổi": { group: "Hô hấp", vuln: ["respiratory", "tb", "fungi"] },
+      "Thận": { group: "Bài tiết", vuln: ["endotoxin", "aki", "amr"] },
+      "Não - Màng não": { group: "Thần kinh", vuln: ["exotoxin", "fungi", "bacteria"] },
+      "Tim - Nội tâm mạc": { group: "Tuần hoàn", vuln: ["gram_pos", "exotoxin", "qtc"] },
+      "Gan - Đường mật": { group: "Chuyển hóa", vuln: ["endotoxin", "amr"] }
+    };
+    const DLC_ORG = {
+      "ORG-LUNG": "Phổi",
+      "ORG-KIDNEY": "Thận",
+      "ORG-CNS": "Não - Màng não",
+      "ORG-HEART": "Tim - Nội tâm mạc"
+    };
+
+    const AGENTS = [
+      ["M01", "S. aureus (MSSA)", 8, 0, "Cầu khuẩn Gram (+); nhạy D02, D03, D04."],
+      ["M02", "MRSA", 8, 0, "Gram (+) kháng methicillin; nhạy D04, D20."],
+      ["M03", "E. faecalis", 9, 0, "Cầu khuẩn đường ruột; D01 nhận +1 DMG."],
+      ["M04", "P. aeruginosa nhạy", 9, 1, "Trực khuẩn Gram (-); sinh Exotoxin A."],
+      ["M05", "Mycoplasma pneumoniae", 7, 0, "Không vách tế bào; D07 đánh xuyên."],
+      ["M06", "ESBL Enterobacterales", 9, 1, "Kháng beta-lactam phổ hẹp; ưu tiên carbapenem."],
+      ["M07", "CRE tiết KPC", 10, 1, "Gram (-) kháng carbapenem; nhạy D09, D11, D14."],
+      ["M08", "CRE tiết MBL (NDM)", 11, 1, "Metallo-beta-lactamase; ghép D09 + D10."],
+      ["M09", "CRAB (A. baumannii)", 11, 2, "Đa kháng ICU; gỡ Giáp bằng LAB/S01."],
+      ["M10", "CRPA (P. aeruginosa)", 10, 1, "Kháng carbapenem; kích hoạt Ngoại độc tố."],
+      ["M11", "Lao nhạy thuốc (DS-TB)", 10, 1, "Nhạy D15, D16."],
+      ["M12", "Lao đa kháng (MDR-TB)", 12, 2, "Xuyên giáp bằng D19, D20."],
+      ["M13", "Candida xâm lấn", 9, 1, "Nhạy echinocandin / azole."],
+      ["M14", "Aspergillus xâm lấn", 11, 1, "Xâm lấn Phổi và Não – Màng não."]
+    ].map(([id, name, hp, armor, effect]) => ({ id, name, hp, maxHp: hp, armor, effect }));
+
+    const DRUG_BASE = [
+      ["D01", "Ampicillin", 3, "+1 DMG lên M03"], ["D02", "Oxacillin", 3, "Khớp phổ M01"],
+      ["D03", "Cefazolin", 3, "Khớp phổ M01"], ["D04", "Vancomycin", 4, "Khớp phổ M02"],
+      ["D05", "Linezolid", 4, "Hỗ trợ Gram (+) kháng thuốc"], ["D06", "Ciprofloxacin", 3, "+1 DMG khi còn Giáp"],
+      ["D07", "Azithromycin", 3, "Đánh M05 không vách"], ["D08", "Meropenem", 4, "Khớp phổ M06"],
+      ["D09", "Ceftazidime-Avibactam", 5, "Ghép D10 xuyên MBL (M08)"], ["D10", "Aztreonam", 4, "Ghép D09 diệt M08"],
+      ["D11", "Meropenem-Vaborbactam", 5, "Khớp phổ M07"], ["D12", "Colistin", 4, "Lưu ý +1 Độc thận"],
+      ["D13", "Tigecycline", 3, "Phủ rộng CRAB / CRE"], ["D14", "Cefiderocol", 5, "Khớp phổ CRE/CRAB/CRPA"],
+      ["D15", "Isoniazid", 4, "Lao nhạy (M11)"], ["D16", "Rifampicin", 4, "Lao nhạy (M11)"],
+      ["D17", "Pyrazinamide", 3, "+2 DMG khi Lao mất HP"], ["D18", "Ethambutol", 2, "Chặn tăng Giáp Lao"],
+      ["D19", "Bedaquiline", 5, "Xuyên MDR-TB (M12)"], ["D20", "Pretomanid + Linezolid", 5, "MDR-TB & MRSA"],
+      ["D21", "Fluconazole", 3, "Candida nhạy"], ["D22", "Caspofungin", 4, "Candida xâm lấn (M13)"],
+      ["D23", "Voriconazole", 5, "Aspergillus (M14)"], ["D24", "Amphotericin B", 5, "Phổ nấm rộng; lưu ý Độc thận"]
+    ];
+    const DRUGS = [
+      ...DRUG_BASE.map(([id, name, dmg, effect]) => ({ id, name, dmg, effect })),
+      ...["D01", "D04", "D06", "D07", "D08", "D09", "D10", "D15", "D16", "D22"].map((k, i) => {
+        const b = DRUG_BASE.find((x) => x[0] === k);
+        return { id: `${k}#${i + 2}`, name: b[1], dmg: b[2], effect: b[3] };
+      })
+    ];
+
+    const SUP_BASE = [
+      ["S01", "Kháng sinh đồ mồi / PCR", "Gỡ 1 Giáp; mở khóa ghép Combo"],
+      ["S02", "Hội chẩn Dược lâm sàng", "Hồi +200 LP & xóa 1 Độc thận"],
+      ["S03", "Rửa tay & Cách ly", "Chặn 1 lần CLONE"],
+      ["S04", "Chỉnh liều theo eGFR", "Miễn phạt Độc thận lượt này"],
+      ["S05", "Phản đòn Biofilm", "Giảm 50% Ngoại độc tố kế tiếp"],
+      ["S06", "Bơm tiêm điện liên tục", "+1 DMG cho đòn IV khớp phổ"]
+    ];
+    const SUPPORTS = [0, 1].flatMap((n) =>
+      SUP_BASE.map(([id, name, effect]) => ({ id: n ? `${id}#2` : id, name, effect }))
+    );
+
+    const COMBOS = [
+      ["C01", "D09 + D10", "Xuyên Giáp MBL (M08), +4 DMG."], ["C02", "D15 + D16", "Lao nhạy (M11), +3 DMG."],
+      ["C03", "D19 + D20", "MDR-TB (M12), bỏ 1 Giáp."], ["C04", "D04 + D05", "MRSA (M02), +2 DMG."],
+      ["C05", "D08 + D06", "Gram (-), +2 DMG khi còn Giáp."], ["C06", "D11 + D14", "CRE KPC (M07), +3 DMG."],
+      ["C07", "D13 + D14", "CRAB (M09), gỡ thêm 1 Giáp."], ["C08", "D23 + D24", "Aspergillus (M14), +3 DMG."],
+      ["C09", "D22 + D21", "Candida (M13), +2 DMG."], ["C10", "S01 + Thuốc", "Gỡ 1 Giáp trước khi đánh."]
+    ].map(([id, name, effect]) => ({ id, name, effect }));
+
+    const DLC_AI = [
+      { id: "AI01", name: "Bão Nội độc tố (LPS / Lipid A)", category: "endotoxin", targetOrgan: "ORG-KIDNEY", dmg: 3, toxGain: 1, effect: "Trừ 3 HP Thận và cộng +1 dấu Độc thận (AKI) lên người chơi." },
+      { id: "AI02", name: "Ngoại độc tố Hoại tử (PVL / Exotoxin A)", category: "exotoxin", targetOrgan: "ORG-LUNG", dmg: 4, effect: "Đánh xuyên thẳng 4 HP vào Phổi (bỏ qua Giáp bảo vệ cơ quan)." },
+      { id: "AI03", name: "Đề kháng Phản đòn (Bẫy Biofilm)", category: "counter", targetOrgan: "ORG-HEART", dmg: 1, armorGain: 1, effect: "Hủy 2 DMG đòn kế tiếp của người chơi, +1 Giáp kháng cho tác nhân dẫn đầu và gây 1 DMG lên Tim." },
+      { id: "AI04", name: "Kháng thuốc Tăng giáp (AmpC / KPC / MBL)", category: "armor", targetOrgan: "ORG-KIDNEY", dmg: 1, armorGain: 2, effect: "Cộng +2 Giáp kháng lên 1 tác nhân đang mở và gây 1 DMG áp lực lên Thận." },
+      { id: "AI05", name: "Quá tải Độc thận (AKI + Kéo dài QTc)", category: "tox", targetOrgan: "ORG-KIDNEY", dmg: 2, toxGain: 1, effect: "Cộng +1 dấu Độc thận và trừ 2 HP Thận (nếu đạt 3 dấu Độc thận, người chơi mất 1 lá lượt sau)." },
+      { id: "AI06", name: "Đột biến Siêu độc (Hypervirulence x2)", category: "mutate", targetOrgan: "ORG-CNS", dmg: 2, dmgMult: 2, effect: "Nhân đôi (x2) sát thương đòn đánh AI kế tiếp lên cơ quan đích." },
+      { id: "AI07", name: "Nhân bản Plasmid (Clonal Split)", category: "clone", targetOrgan: "ORG-LUNG", dmg: 1, armorGain: 1, clone: true, effect: "Nhân bản 1 tác nhân đang mở thành bản sao (HP = 50% làm tròn lên, giữ 1 Giáp kháng)." },
+      { id: "AI08", name: "Xâm lấn Mạch máu – Thần kinh", category: "exotoxin", targetOrgan: "ORG-CNS", dmg: 3, armorGain: 1, effect: "Gây 3 DMG lên Não – Màng não và cộng +1 Giáp kháng cho tác nhân đang mở." }
+    ];
+
+    window.V61_DATA = {
+      $, pick, cnt, isHard, BS_FACES, VK_FACES, freshDice,
+      ORG_META, DLC_ORG, AGENTS, DRUGS, SUPPORTS, COMBOS, DLC_AI
+    };
+  })();
+  </script>
+  <script>
+  (() => {
+    const data = window.V61_DATA;
+    if (!data) return;
+    const { BS_FACES, VK_FACES, freshDice, ORG_META, AGENTS } = data;
+
+    const GUIDES = {
+      v6_custom: "Tùy chỉnh V6.1: Đấu tự do theo thông số trong Option luật chơi. Ở chế độ 2 BS, mỗi bác sĩ có 3/3 lượt đổ riêng.",
+      tactical_4: "Chiến thuật 1 (Diệt 4 ca): Hạ đủ 4 tác nhân (M01–M08). Mỗi tác nhân 8–12 HP, Giáp tối đa 3.",
+      tactical_icu: "Ca trực ICU (2 BS luân phiên bắt buộc): Tự động đổi A ↔ B sau mỗi lượt; tách riêng handA và handB (mỗi bên trần x = 5); lá vừa nhặt từ Khay B nhận +2 DMG xuyên giáp trong đúng lượt đó.",
+      tactical_organ: "Đột kích Cơ quan (Organ Siege): Thắng/thua tính thuần theo Số cơ quan sập = 2 (bỏ qua HP gốc BS). Đòn trùng tag điểm yếu cơ quan nhận +50% sát thương.",
+      puzzle_1: "Giải đố Đề 1 (CRAB M09 — 2 lượt): Tay cố định (S01, D13, D14). Gỡ Giáp M09 trước khi dồn sát thương trong 2 lượt.",
+      puzzle_2: "Giải đố Đề 2 (M08 + M03 — 3 lượt): Tay cố định (A: S01, D09, D01; B: D10). Diệt đủ cả M08 và M03 trong 3 lượt."
+    };
+
+    const mkVkHand = () => [
+      { id: "VK01", kind: "exo", name: "Ngoại độc tố hoại tử", dmg: 200, note: "Cần 1 mặt EXO · 100%/50%", selected: true, used: false },
+      { id: "VK02", kind: "endo", name: "Nội độc tố LPS", dmg: 0, dmgText: "HP×k", note: "Cần 2 mặt ENDO", selected: false, used: false },
+      { id: "VK03", kind: "armor", name: "Tiết carbapenemase", dmg: 0, note: "+1 Giáp kháng VK (tối đa 3)", selected: false, used: false }
+    ];
+    const mkBsSlot = () => ({
+      rolls: 0, dice: freshDice(BS_FACES), hardDone: false,
+      ready: false, lab: 0, combo: 0, team: 0
+    });
+
+    const state = {
+      turn: 1, turnLimit: null, fixedHand: false, kills: 0,
+      playMode: "AI_VK", activeDoc: "A", aiRunning: false,
+      bsHp: 10000, bsMaxHp: 10000, vkHp: 40, vkMaxHp: 40, tox: 0, sterile: 0,
+      selectedOrgan: "Phổi", selectedVk: -1, nextAiMult: 1,
+      cfg: {
+        preset: "v6_custom", mode: "2bs_ai", winRule: "base_hp",
+        kills: 4, organsDown: 2, handCap: 5, k: 35,
+        toxPenalty: 800, sterilePenalty: 4, virulenceCap: 2
+      },
+      organs: Object.fromEntries(Object.keys(ORG_META).map((k) => [k, 2000])),
+      bsSlots: { A: mkBsSlot(), B: mkBsSlot() },
+      vkSlot: {
+        rolls: 0, dice: freshDice(VK_FACES), hardDone: false, ready: false,
+        exo: 0, endo: 0, clone: 0, dysb: 0, exoHits: 0,
+        cloneUsed: false, dysbUsed: false, virUsed: 0
+      },
+      handA: [
+        { id: "S01", name: "Kháng sinh đồ mồi / PCR", dmg: 2, note: "Gỡ 1 Giáp · mở Combo", selected: false },
+        { id: "D01", name: "Ampicillin", dmg: 3, note: "+1 DMG lên M03", selected: false }
+      ],
+      handB: [
+        { id: "D10", name: "Aztreonam", dmg: 4, note: "Ghép D09 diệt M08", selected: false },
+        { id: "D05", name: "Linezolid", dmg: 4, note: "Hỗ trợ Gram (+)", selected: false }
+      ],
+      trayB: [],
+      vkHand: mkVkHand(),
+      vkField: [{ ...AGENTS[0] }, { ...AGENTS[5] }],
+      aiHistory: [],
+      customLib: null,
+      libTab: "agents"
+    };
+
+    const organMode = () => state.cfg.preset === "tactical_organ" || state.cfg.winRule === "organ_down";
+    window.V61_BOOT = { ...data, GUIDES, mkBsSlot, mkVkHand, state, organMode };
+  })();
+  </script>
+  <script>
+  (() => {
+    const boot = window.V61_BOOT;
+    if (!boot) return;
+    const { $, ORG_META, GUIDES, state, organMode, BS_FACES, VK_FACES } = boot;
+
+    const curHand = () => (state.activeDoc === "A" ? state.handA : state.handB);
+    const setPhase = (n) =>
+      document.querySelectorAll(".phase-pill").forEach((el) =>
+        el.classList.toggle("active", Number(el.dataset.phase) === n)
+      );
+    const log = (msg) => {
+      const box = $("battleLog");
+      if (!box) return;
+      const d = document.createElement("div");
+      d.textContent = `[L${state.turn}] ${msg}`;
+      box.prepend(d);
+    };
+
+    /* ===== Xí ngầu 3D (CSS 3D, không cần thư viện) ===== */
+    const FACE_META = {
+      bs: [["💉", "IV"], ["🔗", "COMBO"], ["🧪", "LAB"], ["🤝", "TEAM"], ["🛡️", "AMR"], ["☠️", "TOX"]],
+      vk: [["☣️", "EXO"], ["🧫", "ENDO"], ["🧬", "CLONE"], ["🦠", "DYSB"], ["⬇️", "AMR↓"], ["🚫", "STERILE"]]
+    };
+    const FACE_POSE = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] };
+    const diceRec = { bs: [], vk: [] };
+    const buildDice = (side, host) => {
+      host.innerHTML = "";
+      diceRec[side] = [];
+      for (let i = 0; i < 5; i++) {
+        const cell = document.createElement("div");
+        cell.className = "die-cell";
+        cell.setAttribute(side === "bs" ? "data-bsdie" : "data-vkdie", String(i));
+        let faces = "";
+        for (let n = 1; n <= 6; n++) {
+          const [ico, code] = FACE_META[side][n - 1];
+          faces += `<div class="face f${n}${n >= 5 ? " hard" : ""}"><span class="pip">${n}</span><span class="ico">${ico}</span><span class="code">${code}</span></div>`;
+        }
+        cell.innerHTML =
+          `<div class="die-scene"><div class="die-hop"><div class="cube">${faces}</div></div></div>` +
+          `<div class="die-cap"><span class="die-code"></span><span class="die-state"></span></div>`;
+        host.appendChild(cell);
+        diceRec[side][i] = { rx: 0, ry: 0, n: 0, rolls: 0, locked: false };
+      }
+    };
+    const nearest = (cur, target) => target + 360 * Math.round((cur - target) / 360);
+    const updateDice = (side, dice, rolls) => {
+      const host = $(side === "bs" ? "bsDiceList" : "vkDiceList");
+      if (host.children.length !== 5) buildDice(side, host);
+      dice.forEach((d, i) => {
+        const cell = host.children[i];
+        const rec = diceRec[side][i];
+        const cube = cell.querySelector(".cube");
+        const hop = cell.querySelector(".die-hop");
+        const n = Math.min(6, Math.max(1, Number(String(d.label).trim()[0]) || 1));
+        const [tx, ty] = FACE_POSE[n];
+        const rolled = rolls > rec.rolls && !rec.locked;
+        if (rolled) {
+          const extra = () => 1 + Math.floor(Math.random() * 2);
+          rec.rx = tx + 360 * (Math.ceil((rec.rx - tx) / 360) + extra());
+          rec.ry = ty + 360 * (Math.ceil((rec.ry - ty) / 360) + extra());
+          cube.style.transitionDuration = `${0.85 + i * 0.09}s`;
+          cube.style.transform = `rotateX(${rec.rx}deg) rotateY(${rec.ry}deg)`;
+          hop.classList.remove("hop");
+          void hop.offsetWidth;
+          hop.style.animationDelay = `${i * 0.05}s`;
+          hop.classList.add("hop");
+        } else if (rec.n !== n) {
+          rec.rx = nearest(rec.rx, tx);
+          rec.ry = nearest(rec.ry, ty);
+          cube.style.transition = "none";
+          cube.style.transform = `rotateX(${rec.rx}deg) rotateY(${rec.ry}deg)`;
+          void cube.offsetWidth;
+          cube.style.transition = "";
+        }
+        rec.n = n;
+        rec.rolls = rolls;
+        rec.locked = d.locked;
+        const unrolled = rolls === 0 && !d.locked;
+        cell.classList.toggle("is-locked", d.locked);
+        cell.classList.toggle("unrolled", unrolled);
+        cell.title = unrolled ? "Chưa đổ" : `${d.label} — bấm để ${d.locked ? "mở khóa" : "khóa"}`;
+        cell.querySelector(".die-code").textContent = unrolled ? "chưa đổ" : `${n} · ${FACE_META[side][n - 1][1]}`;
+        cell.querySelector(".die-state").textContent = unrolled ? "—" : d.locked ? "KHÓA" : "ĐỔ";
+      });
+    };
+    const ORG_ICON = { "Phổi": "🫁", "Thận": "🫘", "Não - Màng não": "🧠", "Tim - Nội tâm mạc": "🫀", "Gan - Đường mật": "🩸" };
+
+    const render = () => {
+      const cap = Math.max(1, state.cfg.handCap);
+      [["A", state.handA], ["B", state.handB]].forEach(([n, h]) => {
+        if (h.length > cap) {
+          const out = h.splice(cap);
+          log(`Tay BS ${n} vượt trần x=${cap}: bỏ ${out.map((c) => c.id).join(", ")}.`);
+        }
+      });
+      const bs = state.bsSlots[state.activeDoc];
+      const vk = state.vkSlot;
+      const lockBs = state.playMode === "AI_BS";
+      const lockVk = state.playMode === "AI_VK";
+      const dual = state.cfg.mode === "2bs_ai";
+
+      $("activeModeGuideBox").textContent = GUIDES[state.cfg.preset] || GUIDES.v6_custom;
+      const downOrgans = Object.values(state.organs).filter((v) => v <= 0).length;
+      $("bsHpReadout").textContent =
+        organMode()
+          ? `Sập ${downOrgans} / ${state.cfg.organsDown}`
+          : state.bsHp.toLocaleString("vi-VN");
+      $("bsHpBar").style.width = `${Math.max(0, Math.min(100, (state.bsHp / Math.max(1, state.bsMaxHp)) * 100))}%`;
+      $("vkHpReadout").textContent = String(state.vkHp);
+      $("vkHpBar").style.width = `${Math.max(0, Math.min(100, (state.vkHp / Math.max(1, state.vkMaxHp)) * 100))}%`;
+      $("v6TurnReadout").textContent =
+        `LƯỢT: ${state.turn}${state.turnLimit ? " / " + state.turnLimit : ""} · DIỆT VK: ${state.kills} / ${state.cfg.kills}`;
+      $("selectedOrganText").textContent = `Đang chọn: ${state.selectedOrgan}`;
+      $("vkCountText").textContent = `${state.vkField.length} / 5 VK trên sân`;
+      $("bsDiceOwnerBadge").textContent = `BỘ XÍ NGẦU: BÁC SĨ ${state.activeDoc} (${bs.rolls} / 3 lượt)`;
+      $("bsDiceOwnerBadge").style.borderColor = state.activeDoc === "A" ? "#2dd4bf" : "#f59e0b";
+      $("bsDiceOwnerBadge").style.color = state.activeDoc === "A" ? "#5eead4" : "#fde68a";
+      $("bsDiceSummary").innerHTML =
+        `Độc thận: ${state.tox} / 2 · ${bs.ready ? "ĐÃ CHỐT" : `Đổ ${bs.rolls}/3`}<br/>` +
+        `LAB: ${bs.lab} · COMBO: ${bs.combo} · TEAM: ${bs.team}` +
+        (dual ? `<br/>2 BS — A: ${state.bsSlots.A.rolls}/3 · B: ${state.bsSlots.B.rolls}/3` : "");
+      $("vkDiceSummary").innerHTML =
+        `Khử trùng: ${state.sterile} / 2 · ${vk.ready ? "ĐÃ CHỐT" : `Đổ ${vk.rolls}/3`}<br/>` +
+        `EXO: ${vk.exo} · ENDO: ${vk.endo} · CLONE: ${vk.clone} · DYSB: ${vk.dysb}`;
+      $("vkVirulenceCounter").textContent =
+        `Đã đánh độc lực lượt này: ${vk.virUsed} / ${state.cfg.virulenceCap}`;
+      $("activeDoctorTitle").textContent =
+        `TAY BÁC SĨ ${state.activeDoc}${lockBs ? " (PHE MÁY — ĐÃ KHÓA)" : " (ĐANG TRỰC)"}`;
+      $("vkHandTitle").textContent =
+        `TAY P // PHE VK${lockVk ? " (PHE MÁY — ĐÃ KHÓA)" : " (ĐỘC LỰC & PHẢN ĐÒN)"}`;
+
+      const otherDoc = state.activeDoc === "A" ? "B" : "A";
+      const otherHand = state.activeDoc === "A" ? state.handB : state.handA;
+      $("trayBBox").textContent =
+        `Khay chờ đặt úp → Bác sĩ B: ${state.trayB.length ? state.trayB.map((c) => c.id).join(", ") : "Trống"}`;
+      $("doctorBBox").textContent =
+        `Tay Bác sĩ ${otherDoc}: ${otherHand.length ? otherHand.map((c) => c.id).join(", ") : "Trống"}`;
+
+      updateDice("bs", bs.dice, bs.rolls);
+      updateDice("vk", vk.dice, vk.rolls);
+      $("organButtons").innerHTML = Object.entries(state.organs)
+        .map(([k, v]) => {
+          const m = ORG_META[k];
+          const pct = Math.max(0, Math.min(100, (v / 2000) * 100));
+          const st = v <= 0 ? "down" : pct < 35 ? "low" : "";
+          return (
+            `<button type="button" class="organ-card ${k === state.selectedOrgan ? "active" : ""} ${st}" data-organ="${k}">` +
+            `<div class="organ-ico">${ORG_ICON[k] || "✚"}</div>` +
+            `<div class="organ-group">${m.group}</div><strong>${k}</strong>` +
+            `<div class="meter org"><i style="width:${pct}%"></i></div>` +
+            `<div class="org-lp">${v <= 0 ? "SẬP" : v.toLocaleString("vi-VN") + " / 2.000 LP"}</div>` +
+            `<div class="organ-vuln">${m.vuln.join(" / ")}</div></button>`
+          );
+        })
+        .join("");
+      $("vkField").innerHTML = state.vkField
+        .map((v, i) =>
+          `<div class="card agent ${i === state.selectedVk ? "is-selected" : ""} ${v.isClone ? "is-clone" : ""}" data-vk="${i}">` +
+          `<div class="vk-ico">${v.isClone ? "🧬" : "🦠"}</div>` +
+          `<strong>${v.id} · ${v.name}</strong>` +
+          `<div class="vk-stats"><span class="armor">🛡 Giáp: ${v.armor}</span><span>HP ${v.hp}/${v.maxHp}</span></div>` +
+          `<div class="meter vk"><i style="width:${Math.max(0, Math.min(100, (v.hp / Math.max(1, v.maxHp)) * 100))}%"></i></div></div>`
+        )
+        .join("");
+      $("bsHandBox").innerHTML = curHand()
+        .map((c, i) =>
+          `<div class="card ${c.selected ? "is-selected" : ""}" data-bshand="${i}">` +
+          `<strong>${String(c.id).split("#")[0]}</strong> <span style="float:right;font-size:11px;color:#9ec0d4;">DMG ${c.dmg}</span>` +
+          `<div>${c.name}</div><div style="font-size:11px;color:#8fb1c5;">${c.note}</div></div>`
+        )
+        .join("");
+      $("vkHandBox").innerHTML = state.vkHand
+        .map((c, i) =>
+          `<div class="card vk-item ${c.selected ? "is-selected" : ""} ${c.used ? "used" : ""}" data-vkhand="${i}">` +
+          `<strong>${String(c.id).split("#")[0]}</strong>${c.used ? '<span class="marked-tag">ĐÃ DÙNG</span>' : ""} <span style="float:right;font-size:11px;color:#fda4af;">DMG ${c.dmgText ?? c.dmg}</span>` +
+          `<div>${c.name}</div><div style="font-size:11px;color:#f9a8d4;">${c.note}</div></div>`
+        )
+        .join("");
+      $("dlcAiStrip").innerHTML = boot.DLC_AI
+        .map((c) => {
+          const cast = vk.dlcCast || [];
+          const used = cast.includes(c.id);
+          const full = cast.length >= state.cfg.virulenceCap;
+          const why = used ? "Đã dùng trong lượt này · " : full ? "Hết giới hạn độc lực lượt này · " : "";
+          return `<button type="button" class="dlc-chip ${used ? "used" : ""}" data-ai="${c.id}" ${lockVk || used || full ? "disabled" : ""} title="${why}${c.effect}">${c.id}: ${c.name}</button>`;
+        })
+        .join("");
+      $("vkAiRollTrace").innerHTML =
+        "<strong class='vk'>KẾT QUẢ ĐỔ CỦA MÁY</strong>" +
+        (state.aiHistory.length
+          ? state.aiHistory.slice(0, 6).map((h) =>
+              `<div style="margin-top:5px;padding-top:5px;border-top:1px dashed #294154;">` +
+              `<div><strong>L${h.turn}</strong> · ${h.sum}</div>` +
+              h.rolls.map((r) => `<div>• ${r}</div>`).join("") +
+              h.acts.map((a) => `<div style="color:#fda4af;">→ ${a}</div>`).join("") +
+              `</div>`
+            ).join("")
+          : "<div>Chưa có lượt đổ.</div>");
+
+      const selVk = state.vkField[state.selectedVk];
+      $("vkSelectedActionBar").hidden = !selVk;
+      if (selVk) {
+        $("vkSelectedLabel").textContent =
+          `VK đang chọn: ${selVk.id} ${selVk.name} · HP ${selVk.hp}/${selVk.maxHp} · Giáp ${selVk.armor}`;
+      }
+
+      $("bsDiceList").classList.toggle("locked-region", lockBs);
+      $("bsHandBox").classList.toggle("locked-region", lockBs);
+      $("vkDiceList").classList.toggle("locked-region", lockVk);
+      $("vkHandBox").classList.toggle("locked-region", lockVk);
+      $("btnRollBsDice").disabled = lockBs || bs.rolls >= 3 || bs.ready;
+      $("btnCallLabCard").disabled = lockBs || !bs.ready || bs.lab < 1;
+      $("btnLabStripArmor").disabled = lockBs || !bs.ready || bs.lab < 2;
+      $("btnVkStripArmor").disabled = lockBs || !bs.ready || bs.lab < 2;
+      $("btnCallComboCard").disabled = lockBs || !bs.ready || bs.combo < 2;
+      $("btnTeamTrayB").disabled = lockBs || !bs.ready || bs.team < 1 || !dual;
+      $("btnTeamHeal").disabled = lockBs || !bs.ready || bs.team < 1;
+      ["btnCastBsCards", "btnPickTrayB", "btnSwapDoctor"].forEach((id) => { $(id).disabled = lockBs; });
+      $("btnSwapDoctor").hidden = !dual;
+      $("btnPickTrayB").hidden = !dual;
+
+      const shiftBtn = $("btnFinishDoctorShift");
+      shiftBtn.hidden = !dual;
+      shiftBtn.disabled = lockBs;
+      shiftBtn.textContent = `Xong ca ${state.activeDoc} → sang BS ${otherDoc} (${state.bsSlots[otherDoc].rolls}/3)`;
+
+      $("btnRollVkDice").disabled = lockVk || vk.rolls >= 3 || vk.ready;
+      $("btnExotoxinCard").disabled = lockVk || !vk.ready || vk.exo < 1 || vk.exoHits >= 2 || vk.virUsed >= state.cfg.virulenceCap;
+      $("btnVkTriggerExo").disabled = $("btnExotoxinCard").disabled;
+      $("btnEndotoxinCard").disabled = lockVk || !vk.ready || vk.endo < 2 || vk.virUsed >= state.cfg.virulenceCap;
+      $("btnVkTriggerEndo").disabled = $("btnEndotoxinCard").disabled;
+      $("btnCloneVk").disabled = lockVk || !vk.ready || vk.clone < 1 || vk.cloneUsed;
+      $("btnDysbiosis").disabled = lockVk || !vk.ready || vk.dysb < 1 || vk.dysbUsed;
+      $("btnCastVkCard").disabled = lockVk;
+      $("btnRunProAiNow").hidden = state.playMode === "PVP";
+      $("btnRunProAiNow").textContent = `Máy (${state.playMode === "AI_BS" ? "BS" : "VK"}) đi & chốt lượt`;
+    };
+
+    window.V61 = { ...boot, curHand, setPhase, log, render };
+  })();
+  </script>
+  <script>
+  (() => {
+    const { cnt, state, log } = window.V61;
+
+    const resolveBsHard = (bs) => {
+      if (bs.hardDone) return;
+      bs.hardDone = true;
+      const pairs = Math.floor(cnt(bs.dice, "5 ·") / 2);
+      if (pairs > 0 && state.vkField[0]) {
+        state.vkField[0].armor = Math.min(3, state.vkField[0].armor + pairs);
+        log(`AMR (BS ${state.activeDoc}): +${pairs} Giáp lên ${state.vkField[0].id}.`);
+      }
+      if (cnt(bs.dice, "6 ·") >= 3) {
+        state.tox += 1;
+        log(`TOX (BS ${state.activeDoc}): +1 Độc thận (${state.tox}/2).`);
+        if (state.tox >= 2) {
+          if (state.toxShield) {
+            state.tox = 1;
+            log("S04 Chỉnh liều theo eGFR: miễn phạt Độc thận lượt này.");
+          } else {
+            state.tox = 0;
+            state.bsHp = Math.max(0, state.bsHp - state.cfg.toxPenalty);
+            state.toxPenaltyTurn = { turn: state.turn, amt: state.cfg.toxPenalty };
+            log(`Đủ 2 Độc thận: trừ phạt ${state.cfg.toxPenalty} HP gốc BS.`);
+          }
+        }
+      }
+    };
+
+    const resolveVkHard = (vk) => {
+      if (vk.hardDone) return;
+      vk.hardDone = true;
+      if (cnt(vk.dice, "6 ·") >= 3) {
+        state.sterile += 1;
+        vk.rolls = 3;
+        log(`STERILE: mất lượt đổ, Khử trùng (${state.sterile}/2).`);
+        if (state.sterile >= 2) {
+          state.sterile = 0;
+          state.vkHp = Math.max(0, state.vkHp - state.cfg.sterilePenalty);
+          log(`Đủ 2 Khử trùng: trừ phạt ${state.cfg.sterilePenalty} HP gốc VK.`);
+        }
+        return;
+      }
+      const down = Math.floor(cnt(vk.dice, "5 ·") / 2);
+      if (down > 0 && state.vkField[0]) {
+        state.vkField[0].armor = Math.max(0, state.vkField[0].armor - down);
+        log(`AMR_DOWN: giảm ${down} Giáp trên ${state.vkField[0].id}.`);
+      }
+    };
+
+    const snapBs = (bs) => {
+      if (bs.ready) return;
+      bs.ready = bs.rolls >= 3 || (bs.rolls > 0 && bs.dice.every((d) => d.locked));
+      bs.lab = bs.ready ? cnt(bs.dice, "3 ·") : 0;
+      bs.combo = bs.ready ? cnt(bs.dice, "2 ·") : 0;
+      bs.team = bs.ready ? cnt(bs.dice, "4 ·") : 0;
+      bs.iv = bs.ready ? cnt(bs.dice, "1 ·") : 0;
+      if (bs.ready) resolveBsHard(bs);
+    };
+
+    const snapVk = (vk) => {
+      if (vk.ready) return;
+      vk.ready = vk.rolls >= 3 || (vk.rolls > 0 && vk.dice.every((d) => d.locked));
+      vk.exo = vk.ready ? cnt(vk.dice, "1 ·") : 0;
+      vk.endo = vk.ready ? cnt(vk.dice, "2 ·") : 0;
+      vk.clone = vk.ready && !vk.cloneUsed ? cnt(vk.dice, "3 ·") : 0;
+      vk.dysb = vk.ready && !vk.dysbUsed ? cnt(vk.dice, "4 ·") : 0;
+      if (vk.ready) resolveVkHard(vk);
+    };
+
+    window.V61_POOL = { snapBs, snapVk };
+  })();
+  </script>
+  <script>
+  (() => {
+    const { ORG_META, DLC_ORG, state, setPhase, log, render, organMode } = window.V61;
+
+    const checkOrganSiege = () => {
+      if (!organMode()) return;
+      const down = Object.values(state.organs).filter((v) => v <= 0).length;
+      if (down >= state.cfg.organsDown) {
+        log(`Đột kích Cơ quan: THUA — sập ${down}/${state.cfg.organsDown} cơ quan (bỏ qua HP gốc BS).`);
+      } else if (state.kills >= state.cfg.kills || !state.vkField.length) {
+        log(`Đột kích Cơ quan: THẮNG — mới sập ${down}/${state.cfg.organsDown} cơ quan.`);
+      }
+    };
+
+    const castDlc = (card) => {
+      const org = DLC_ORG[card.targetOrgan] || state.selectedOrgan;
+      const vuln = (ORG_META[org]?.vuln || []).includes(card.category);
+      const mult = organMode() && vuln ? 1.5 : 1;
+      const dmg = Math.round(card.dmg * 100 * state.nextAiMult * mult);
+      state.nextAiMult = card.dmgMult || 1;
+      state.organs[org] = Math.max(0, state.organs[org] - dmg);
+      if (!organMode()) {
+        state.bsHp = Math.max(0, state.bsHp - dmg);
+      }
+      if (card.toxGain) state.tox = Math.min(2, state.tox + card.toxGain);
+      if (card.id === "AI03") state.dmgShield = 2;
+      if (card.armorGain && state.vkField[0]) {
+        state.vkField[0].armor = Math.min(3, state.vkField[0].armor + card.armorGain);
+      }
+      if (card.clone && state.cloneBlock > 0) {
+        state.cloneBlock -= 1;
+        log("S03 Rửa tay & Cách ly: chặn CLONE từ DLC.");
+      } else if (card.clone && state.vkField.length < 5 && !state.vkField.some((x) => x.isClone) && state.vkField[0]) {
+        const s = state.vkField[0];
+        const hp = Math.max(1, Math.min(7, Math.ceil(s.hp / 2)));
+        state.vkField.push({ id: s.id, name: `${s.name} (Plasmid)`, hp, maxHp: hp, armor: 1, isClone: true });
+      }
+      log(`DLC ${card.id} (${card.name}) → ${org}: -${dmg} LP${mult > 1 ? " (+50% điểm yếu)" : ""}.`);
+      checkOrganSiege();
+    };
+
+    const fireExo = (base) => {
+      const vk = state.vkSlot;
+      if (!vk.ready || vk.exo < 1 || vk.exoHits >= 2 || vk.virUsed >= state.cfg.virulenceCap) return false;
+      vk.exo -= 1;
+      vk.virUsed += 1;
+      const rate = vk.exoHits === 0 ? 1 : 0.5;
+      let dmg = Math.round((typeof base === "number" ? base : Math.max(200, state.cfg.k * 6)) * rate);
+      if (state.exoHalf) { dmg = Math.round(dmg / 2); state.exoHalf = false; log("S05 Phản đòn Biofilm: giảm 50% Ngoại độc tố."); }
+      vk.exoHits += 1;
+      state.organs[state.selectedOrgan] = Math.max(0, state.organs[state.selectedOrgan] - dmg);
+      if (!organMode()) state.bsHp = Math.max(0, state.bsHp - dmg);
+      setPhase(4);
+      log(`EXO đòn ${vk.exoHits}/2 (${rate * 100}%) → ${state.selectedOrgan}: -${dmg} LP.`);
+      checkOrganSiege();
+      render();
+      return true;
+    };
+
+    const fireEndo = () => {
+      const vk = state.vkSlot;
+      if (!vk.ready || vk.endo < 2 || vk.virUsed >= state.cfg.virulenceCap) return false;
+      vk.endo -= 2;
+      vk.virUsed += 1;
+      const target = state.vkField[state.selectedVk >= 0 ? state.selectedVk : 0] || state.vkField[0];
+      const dmg = (target ? target.hp : 1) * state.cfg.k;
+      if (organMode()) {
+        state.organs[state.selectedOrgan] = Math.max(0, state.organs[state.selectedOrgan] - dmg);
+        log(`ENDO (${target ? target.hp : 1} HP × ${state.cfg.k}) → ${state.selectedOrgan}: -${dmg} LP.`);
+      } else {
+        state.bsHp = Math.max(0, state.bsHp - dmg);
+        log(`ENDO (${target ? target.hp : 1} HP × ${state.cfg.k}): -${dmg} HP gốc BS.`);
+      }
+      setPhase(4);
+      checkOrganSiege();
+      render();
+      return true;
+    };
+
+    const stripArmor = () => {
+      const bs = state.bsSlots[state.activeDoc];
+      const target = state.vkField[state.selectedVk >= 0 ? state.selectedVk : 0];
+      if (!bs.ready || bs.lab < 2 || !target || target.armor <= 0) return;
+      bs.lab -= 2;
+      target.armor -= 1;
+      setPhase(3);
+      log(`Dùng 2 LAB gỡ 1 Giáp trên ${target.id} (còn ${target.armor}).`);
+      render();
+    };
+
+    const swapDoctor = () => {
+      state.activeDoc = state.activeDoc === "A" ? "B" : "A";
+      log(`Chuyển ca trực sang BÁC SĨ ${state.activeDoc} (${state.bsSlots[state.activeDoc].rolls}/3 lượt).`);
+      render();
+    };
+
+    window.V61_SKILLS = { checkOrganSiege, castDlc, fireExo, fireEndo, stripArmor, swapDoctor };
+  })();
+  </script>
+  <script>
+  (() => {
+    const {
+      pick, cnt, isHard, BS_FACES, VK_FACES, freshDice,
+      DRUGS, SUPPORTS, DLC_AI, state, curHand
+    } = window.V61;
+    const { snapBs, snapVk } = window.V61_POOL;
+    const {
+      checkOrganSiege, castDlc, fireExo, fireEndo, stripArmor, swapDoctor
+    } = window.V61_SKILLS;
+
+    const runAiTurn = () => {
+      if (state.playMode === "PVP" || state.aiRunning) return;
+      state.aiRunning = true;
+      const rec = { turn: state.turn, rolls: [], acts: [], sum: "" };
+      try {
+        if (state.playMode === "AI_VK") {
+          const vk = state.vkSlot;
+          vk.rolls = 0;
+          vk.hardDone = false;
+          vk.dice = freshDice(VK_FACES);
+          while (vk.rolls < 3) {
+            vk.rolls += 1;
+            vk.dice.forEach((d) => {
+              if (!d.locked) {
+                d.label = pick(VK_FACES);
+                if (isHard(d.label)) d.locked = true;
+              }
+            });
+            rec.rolls.push(
+              `Lần ${vk.rolls}/3: ${vk.dice.map((d, i) => `#${i + 1} ${d.label} [${d.locked ? "KHÓA" : "ĐỔ"}]`).join(" | ")}`
+            );
+            if (cnt(vk.dice, "6 ·") >= 3) { vk.rolls = 3; break; }
+            vk.dice.forEach((d) => {
+              if (/^[123]\s·/.test(d.label)) d.locked = true;
+            });
+          }
+          snapVk(vk);
+          rec.sum = `VK AI · EXO:${vk.exo} ENDO:${vk.endo} CLONE:${vk.clone} DYSB:${vk.dysb}`;
+          if (vk.clone >= 1 && !vk.cloneUsed) {
+            vk.cloneUsed = true;
+            if (state.cloneBlock > 0) {
+              state.cloneBlock -= 1;
+              rec.acts.push("CLONE bị S03 chặn");
+            } else if (state.vkField.length < 5 && !state.vkField.some((x) => x.isClone) && state.vkField[0]) {
+              const s = state.vkField[0];
+              const hp = Math.max(1, Math.min(7, Math.ceil(s.hp / 2)));
+              state.vkField.push({ id: s.id, name: `${s.name} (bản sao)`, hp, maxHp: hp, armor: 1, isClone: true });
+              rec.acts.push(`CLONE ${s.id} (HP ${hp}, 1 Giáp)`);
+            }
+          }
+          state.selectedOrgan = (Object.entries(state.organs).filter(([, v]) => v > 0).sort((a, b) => a[1] - b[1])[0] || Object.entries(state.organs)[0])[0];
+          if (vk.endo >= 2) { fireEndo(); rec.acts.push("Nổ ENDO"); }
+          while (vk.exo >= 1 && vk.exoHits < 2 && vk.virUsed < state.cfg.virulenceCap) {
+            fireExo();
+            rec.acts.push(`EXO → ${state.selectedOrgan}`);
+          }
+          const lead = state.vkField[0];
+          const chosen =
+            (state.vkField.length === 1 && DLC_AI[6]) ||
+            (lead && lead.hp <= Math.ceil(lead.maxHp / 2) && DLC_AI[5]) ||
+            (state.tox >= 1 && DLC_AI[4]) ||
+            DLC_AI[1];
+          if (chosen) { vk.dlcCast = [chosen.id]; castDlc(chosen); rec.acts.push(`DLC ${chosen.id}`); }
+        } else {
+          const bs = state.bsSlots[state.activeDoc];
+          bs.rolls = 0;
+          bs.hardDone = false;
+          bs.dice = freshDice(BS_FACES);
+          while (bs.rolls < 3) {
+            bs.rolls += 1;
+            bs.dice.forEach((d) => {
+              if (!d.locked) {
+                d.label = pick(BS_FACES);
+                if (isHard(d.label)) d.locked = true;
+              }
+            });
+            rec.rolls.push(
+              `Lần ${bs.rolls}/3: ${bs.dice.map((d, i) => `#${i + 1} ${d.label} [${d.locked ? "KHÓA" : "ĐỔ"}]`).join(" | ")}`
+            );
+            if (cnt(bs.dice, "6 ·") >= 3) { bs.rolls = 3; break; }
+            bs.dice.forEach((d) => {
+              if (/^[123]\s·/.test(d.label)) d.locked = true;
+            });
+          }
+          snapBs(bs);
+          rec.sum = `BS AI · LAB:${bs.lab} COMBO:${bs.combo} TEAM:${bs.team}`;
+          if (bs.lab >= 2 && state.vkField[0]?.armor > 0) {
+            bs.lab -= 2;
+            state.vkField[0].armor -= 1;
+            rec.acts.push("2 LAB gỡ 1 Giáp");
+          }
+          while (bs.lab >= 1) {
+            bs.lab -= 1;
+            const d = pick([...DRUGS, ...SUPPORTS]);
+            curHand().push({ id: d.id, name: d.name, dmg: d.dmg || 0, note: d.effect, selected: false });
+            rec.acts.push(`LAB rút ${d.id}`);
+          }
+          if (bs.team >= 1) {
+            const weak = Object.entries(state.organs).sort((a, b) => a[1] - b[1])[0][0];
+            state.organs[weak] = Math.min(2000, state.organs[weak] + 200);
+            rec.acts.push(`TEAM +200 LP ${weak}`);
+          }
+          const core = window.V61_CASTCORE;
+          if (core && state.vkField[0]) {
+            const pickCards = (list) => {
+              curHand().forEach((c) => { c.selected = false; });
+              list.forEach((c) => { c.selected = true; });
+              const used = core.castSelected();
+              if (used) rec.acts.push(`Phóng ${used.join(" + ")}`);
+              return used;
+            };
+            state.selectedVk = 0;
+            const sup = (id) => curHand().find((c) => core.baseCode(c.id) === id);
+            const s02 = sup("S02");
+            if (s02 && (state.tox > 0 || Object.values(state.organs).some((v) => v < 1500))) {
+              state.selectedOrgan = Object.entries(state.organs).sort((a, b) => a[1] - b[1])[0][0];
+              pickCards([s02]);
+            }
+            ["S03", "S05", "S06"].forEach((id) => { const c = sup(id); if (c) pickCards([c]); });
+            const s04 = sup("S04");
+            if (s04 && state.tox >= 1) pickCards([s04]);
+            const drugs = curHand().filter((c) => !core.isSup(c)).sort((a, b) => (b.dmg || 0) - (a.dmg || 0));
+            const s01 = sup("S01");
+            let best = null, bestScore = -1;
+            for (let i = 0; i < drugs.length; i++) {
+              for (let j = i + 1; j < drugs.length; j++) {
+                const cb = core.detectCombo([drugs[i], drugs[j]]);
+                const sc = (drugs[i].dmg || 0) + (drugs[j].dmg || 0) + (cb ? cb.bonus + cb.strip * 2 : 0);
+                if (sc > bestScore) { bestScore = sc; best = [drugs[i], drugs[j]]; }
+              }
+            }
+            const lead = state.vkField[0];
+            if (s01 && lead && lead.armor > 0 && drugs[0]) pickCards([s01, drugs[0]]);
+            else if (best) pickCards(best);
+            else if (drugs[0]) pickCards([drugs[0]]);
+            curHand().forEach((c) => { c.selected = false; });
+          }
+        }
+        state.aiHistory.unshift(rec);
+      } finally {
+        state.aiRunning = false;
+      }
+    };
+
+    window.V61_ACT = {
+      snapBs, snapVk, checkOrganSiege, castDlc,
+      fireExo, fireEndo, stripArmor, swapDoctor, runAiTurn
+    };
+  })();
+  </script>
+
+
+  <script>
+  (() => {
+    const {
+      $, isHard, VK_FACES, freshDice, AGENTS, DRUGS, DLC_AI,
+      mkBsSlot, mkVkHand, state, curHand, setPhase, log, render
+    } = window.V61;
+    const { snapBs, snapVk, castDlc, runAiTurn } = window.V61_ACT;
+
+    const startMatch = (preset) => {
+      state.cfg = {
+        preset,
+        mode: preset === "tactical_icu" ? "2bs_ai" : $("v6ModeSelect").value,
+        winRule: preset === "tactical_organ" ? "organ_down" : $("v6WinRuleSelect").value,
+        kills: preset === "puzzle_1" ? 1 : preset === "puzzle_2" ? 2 : Math.max(1, Number($("cfgKills").value) || 4),
+        organsDown: preset === "tactical_organ" ? 2 : Math.max(1, Number($("cfgOrgansDown").value) || 2),
+        handCap: preset === "tactical_icu" ? 5 : Math.max(1, Number($("cfgHandCap").value) || 5),
+        k: Math.max(1, Number($("kFactor").value) || 35),
+        toxPenalty: Math.max(0, Number($("cfgToxPenalty").value) || 800),
+        sterilePenalty: Math.max(0, Number($("cfgSterilePenalty").value) || 4),
+        virulenceCap: Math.max(1, Number($("vkVirulenceCap").value) || 2)
+      };
+      $("v6ModeSelect").value = state.cfg.mode;
+      if (preset !== "tactical_organ") $("v6WinRuleSelect").value = state.cfg.winRule;
+      $("cfgKills").value = state.cfg.kills;
+      $("cfgOrgansDown").value = state.cfg.organsDown;
+      $("cfgHandCap").value = state.cfg.handCap;
+      state.turn = 1;
+      state.turnLimit = preset === "puzzle_1" ? 2 : preset === "puzzle_2" ? 3 : null;
+      state.fixedHand = preset === "puzzle_1" || preset === "puzzle_2";
+      state.kills = 0;
+      state.tox = 0;
+      state.sterile = 0;
+      state.nextAiMult = 1;
+      state.activeDoc = "A";
+      state.selectedVk = -1;
+      state.trayB = [];
+      state.bsMaxHp = state.bsHp = Math.max(100, Number($("cfgHpBs").value) || 10000);
+      state.vkMaxHp = state.vkHp =
+        preset === "puzzle_1" ? 11 : preset === "puzzle_2" ? 20 : Math.max(1, Number($("cfgHpVk").value) || 40);
+      Object.keys(state.organs).forEach((k) => { state.organs[k] = 2000; });
+      state.bsSlots = { A: mkBsSlot(), B: mkBsSlot() };
+      state.vkSlot = {
+        rolls: 0, dice: freshDice(VK_FACES), hardDone: false, ready: false,
+        exo: 0, endo: 0, clone: 0, dysb: 0, exoHits: 0,
+        cloneUsed: false, dysbUsed: false, virUsed: 0
+      };
+      state.aiHistory = [];
+      state.selectedOrgan = "Phổi";
+      state.vkHand = mkVkHand();
+      state.cloneBlock = 0; state.dmgShield = 0; state.exoHalf = false; state.nextAtkBonus = 0;
+      state.toxShield = false; state.toxPenaltyTurn = null;
+      state.handA = [
+        { id: "S01", name: "Kháng sinh đồ mồi / PCR", dmg: 2, note: "Gỡ 1 Giáp · mở Combo", selected: false },
+        { id: "D01", name: "Ampicillin", dmg: 3, note: "+1 DMG lên M03", selected: false }
+      ];
+      state.handB = [
+        { id: "D10", name: "Aztreonam", dmg: 4, note: "Ghép D09 diệt M08", selected: false },
+        { id: "D05", name: "Linezolid", dmg: 4, note: "Hỗ trợ Gram (+)", selected: false }
+      ];
+      if (preset === "tactical_icu") {
+        state.handA = [
+          { id: "S01", name: "Kháng sinh đồ mồi / PCR", dmg: 2, note: "Gỡ 1 Giáp · mở Combo", selected: false },
+          { id: "D09", name: "Ceftazidime-Avibactam", dmg: 5, note: "Chuyền Khay B ghép D10", selected: false },
+          { id: "D01", name: "Ampicillin", dmg: 3, note: "+1 DMG lên M03", selected: false }
+        ];
+        state.handB = [
+          { id: "D10", name: "Aztreonam", dmg: 4, note: "Đón D09 (+2 xuyên Giáp)", selected: false },
+          { id: "D05", name: "Linezolid", dmg: 4, note: "Hỗ trợ Gram (+)", selected: false }
+        ];
+        state.vkField = [{ ...AGENTS[5] }, { ...AGENTS[2] }];
+      } else if (preset === "tactical_organ") {
+        state.vkField = [{ ...AGENTS[3] }, { ...AGENTS[13] }];
+      } else if (preset === "puzzle_1") {
+        state.handA = [
+          { id: "S01", name: "Kháng sinh đồ mồi / PCR", dmg: 2, note: "Gỡ Giáp M09", selected: false },
+          { id: "D13", name: "Tigecycline", dmg: 4, note: "Phủ rộng CRAB", selected: false },
+          { id: "D14", name: "Cefiderocol", dmg: 6, note: "Khớp phổ M09", selected: false }
+        ];
+        state.handB = [];
+        state.vkField = [{ ...AGENTS[8] }];
+      } else if (preset === "puzzle_2") {
+        state.handA = [
+          { id: "S01", name: "Kháng sinh đồ mồi / PCR", dmg: 2, note: "Gỡ Giáp M08", selected: false },
+          { id: "D09", name: "Ceftazidime-Avibactam", dmg: 5, note: "Ghép D10", selected: false },
+          { id: "D01", name: "Ampicillin", dmg: 4, note: "Khắc chế M03", selected: false }
+        ];
+        state.handB = [{ id: "D10", name: "Aztreonam", dmg: 5, note: "Ghép D09 diệt M08", selected: false }];
+        state.vkField = [{ ...AGENTS[7] }, { ...AGENTS[2] }];
+      } else {
+        state.vkField = [{ ...AGENTS[0] }, { ...AGENTS[5] }];
+      }
+      setPhase(1);
+      log(`Nạp ván [${preset}] — mở khóa đủ 5 viên xí ngầu cho BS A, BS B và VK.`);
+      render();
+    };
+
+    const endTurn = () => {
+      if (state.playMode !== "PVP") runAiTurn();
+      [state.handA, state.handB].forEach((list) =>
+        list.forEach((c) => {
+          if (c.fromTray) {
+            c.fromTray = false;
+            c.note = c.note.replace(" · +2 xuyên Giáp (Khay B)", "");
+          }
+        })
+      );
+      state.turn += 1;
+      state.toxShield = false;
+      state.vkHand.forEach((c) => { c.used = false; });
+      state.bsSlots = { A: mkBsSlot(), B: mkBsSlot() };
+      state.vkSlot = {
+        rolls: 0, dice: freshDice(VK_FACES), hardDone: false, ready: false,
+        exo: 0, endo: 0, clone: 0, dysb: 0, exoHits: 0,
+        cloneUsed: false, dysbUsed: false, virUsed: 0
+      };
+      if (!state.fixedHand && !curHand().length) {
+        const d = DRUGS[state.turn % DRUGS.length];
+        curHand().push({ id: d.id, name: d.name, dmg: d.dmg, note: "Rút bù đầu lượt", selected: false });
+      }
+      if (state.cfg.preset === "tactical_icu") {
+        state.activeDoc = state.activeDoc === "A" ? "B" : "A";
+      }
+      setPhase(1);
+      log(`Sang lượt ${state.turn} — đã mở khóa lại cả 5 viên xí ngầu.`);
+      render();
+    };
+
+    document.addEventListener("click", (e) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (!el) return;
+      const bsDie = el.closest("#bsDiceList [data-bsdie]");
+      if (bsDie && state.playMode !== "AI_BS") {
+        const bs = state.bsSlots[state.activeDoc];
+        const d = bs.dice[Number(bsDie.dataset.bsdie)];
+        if (bs.rolls === 0) return log("Hãy đổ xúc xắc ít nhất 1 lần trước khi khóa/mở khóa.");
+        if (bs.ready) return log("Đã chốt kết quả — không thể đổi khóa nữa.");
+        if (d.locked && isHard(d.label)) return log("Mặt 5/6 bị khóa cứng đến hết lượt.");
+        d.locked = !d.locked;
+        snapBs(bs);
+        return render();
+      }
+      const vkDie = el.closest("#vkDiceList [data-vkdie]");
+      if (vkDie && state.playMode !== "AI_VK") {
+        const vk = state.vkSlot;
+        const d = vk.dice[Number(vkDie.dataset.vkdie)];
+        if (vk.rolls === 0) return log("Hãy đổ xúc xắc ít nhất 1 lần trước khi khóa/mở khóa.");
+        if (vk.ready) return log("Đã chốt kết quả — không thể đổi khóa nữa.");
+        if (d.locked && isHard(d.label)) return log("Mặt 5/6 bị khóa cứng đến hết lượt.");
+        d.locked = !d.locked;
+        snapVk(vk);
+        return render();
+      }
+      const org = el.closest("[data-organ]");
+      if (org) { state.selectedOrgan = org.dataset.organ; return render(); }
+      const agent = el.closest("[data-vk]");
+      if (agent) { state.selectedVk = Number(agent.dataset.vk); return render(); }
+      const bCard = el.closest("[data-bshand]");
+      if (bCard && state.playMode !== "AI_BS") {
+        const c = curHand()[Number(bCard.dataset.bshand)];
+        c.selected = !c.selected;
+        return render();
+      }
+      const vCard = el.closest("[data-vkhand]");
+      if (vCard && state.playMode !== "AI_VK") {
+        const i = Number(vCard.dataset.vkhand);
+        state.vkHand.forEach((c, k) => { c.selected = k === i; });
+        return render();
+      }
+      const aiBtn = el.closest("[data-ai]");
+      if (aiBtn && state.playMode !== "AI_VK") {
+        const card = DLC_AI.find((x) => x.id === aiBtn.dataset.ai);
+        if (card) {
+          const vk = state.vkSlot;
+          vk.dlcCast = vk.dlcCast || [];
+          if (vk.dlcCast.includes(card.id)) return log(`${card.id} đã dùng trong lượt này (mỗi thẻ 1 lần/lượt).`);
+          if (vk.dlcCast.length >= state.cfg.virulenceCap) return log("Đã hết giới hạn đánh độc lực của lượt này.");
+          vk.dlcCast.push(card.id);
+          castDlc(card);
+          render();
+        }
+      }
+    });
+
+    window.V61_FLOW = { startMatch, endTurn };
+  })();
+  </script>
+
+
+  <script>
+  (() => {
+    const {
+      $, pick, cnt, isHard, BS_FACES, VK_FACES,
+      AGENTS, DRUGS, SUPPORTS, COMBOS, DLC_AI,
+      state, curHand, setPhase, log, render
+    } = window.V61;
+    const {
+      snapBs, snapVk, checkOrganSiege,
+      fireExo, fireEndo, stripArmor, swapDoctor
+    } = window.V61_ACT;
+    const { organMode } = window.V61;
+    const { startMatch, endTurn } = window.V61_FLOW;
+
+    $("btnRollBsDice").onclick = () => {
+      const bs = state.bsSlots[state.activeDoc];
+      if (bs.rolls >= 3) return;
+      bs.rolls += 1;
+      setPhase(2);
+      bs.dice.forEach((d) => {
+        if (!d.locked) {
+          d.label = pick(BS_FACES);
+          if (isHard(d.label)) d.locked = true;
+        }
+      });
+      if (cnt(bs.dice, "6 ·") >= 3) bs.rolls = 3;
+      snapBs(bs);
+      log(`BS ${state.activeDoc} đổ lần ${bs.rolls}/3.`);
+      render();
+    };
+    $("btnRollVkDice").onclick = () => {
+      const vk = state.vkSlot;
+      if (vk.rolls >= 3) return;
+      vk.rolls += 1;
+      setPhase(2);
+      vk.dice.forEach((d) => {
+        if (!d.locked) {
+          d.label = pick(VK_FACES);
+          if (isHard(d.label)) d.locked = true;
+        }
+      });
+      if (cnt(vk.dice, "6 ·") >= 3) vk.rolls = 3;
+      snapVk(vk);
+      log(`VK đổ lần ${vk.rolls}/3.`);
+      render();
+    };
+    $("btnCallLabCard").onclick = () => {
+      const bs = state.bsSlots[state.activeDoc];
+      if (!bs.ready || bs.lab < 1) return;
+      bs.lab -= 1;
+      setPhase(3);
+      const d = pick([...DRUGS, ...SUPPORTS]);
+      curHand().push({ id: d.id, name: d.name, dmg: d.dmg || 0, note: d.effect, selected: false });
+      log(`LAB rút ${d.id} ${d.name}.`);
+      render();
+    };
+    $("btnCallComboCard").onclick = () => {
+      const bs = state.bsSlots[state.activeDoc];
+      if (!bs.ready || bs.combo < 2) return;
+      bs.combo -= 2;
+      setPhase(4);
+      curHand().push({ id: "COMBO", name: "Phác đồ phối hợp", dmg: 5, note: "Gọi từ 2 COMBO", selected: false });
+      log("Gọi thẻ COMBO (DMG 7).");
+      render();
+    };
+    $("btnLabStripArmor").onclick = stripArmor;
+    $("btnVkStripArmor").onclick = stripArmor;
+    $("btnTeamTrayB").onclick = () => {
+      const bs = state.bsSlots[state.activeDoc];
+      const c = curHand().pop();
+      if (!bs.ready || bs.team < 1 || !c || state.cfg.mode !== "2bs_ai") return;
+      bs.team -= 1;
+      c.selected = false;
+      state.trayB.push(c);
+      log(`TEAM: chuyển ${c.id} vào Khay B.`);
+      render();
+    };
+    $("btnTeamHeal").onclick = () => {
+      const bs = state.bsSlots[state.activeDoc];
+      if (!bs.ready || bs.team < 1) return;
+      bs.team -= 1;
+      state.organs[state.selectedOrgan] = Math.min(2000, state.organs[state.selectedOrgan] + 200);
+      log(`TEAM: hồi +200 LP cho ${state.selectedOrgan}.`);
+      render();
+    };
+    $("btnPickTrayB").onclick = () => {
+      if (!state.trayB.length) return;
+      const items = state.trayB.splice(0).map((c) => ({
+        ...c, fromTray: true, note: `${c.note} · +2 xuyên Giáp (Khay B)`
+      }));
+      curHand().push(...items);
+      log(`Nhặt ${items.map((c) => c.id).join(", ")} từ Khay B (+2 DMG xuyên Giáp lượt này).`);
+      render();
+    };
+    $("btnCastBsCards").onclick = () => {
+      const hand = curHand();
+      const picked = hand.filter((c) => c.selected);
+      const target = state.vkField[state.selectedVk >= 0 ? state.selectedVk : 0];
+      if (!picked.length || !target) return;
+      const raw = picked.reduce((s, c) => s + (c.dmg || 0), 0);
+      const pierce = picked.filter((c) => c.fromTray).length * 2;
+      const dmg = Math.max(0, raw + pierce - Math.max(0, target.armor - pierce));
+      const dealt = Math.min(dmg, target.hp);
+      target.hp = Math.max(0, target.hp - dmg);
+      state.vkHp = Math.max(0, state.vkHp - dealt);
+      const rest = hand.filter((c) => !c.selected);
+      if (state.activeDoc === "A") state.handA = rest;
+      else state.handB = rest;
+      setPhase(4);
+      if (target.hp === 0) {
+        state.vkField = state.vkField.filter((x) => x !== target);
+        state.kills += 1;
+        state.selectedVk = -1;
+        log(`Tiêu diệt ${target.id}!`);
+      } else {
+        log(`Phóng ${picked.map((c) => c.id).join(" + ")} lên ${target.id}: -${dmg} HP.`);
+      }
+      checkOrganSiege();
+      render();
+    };
+    $("btnExotoxinCard").onclick = () => fireExo();
+    $("btnVkTriggerExo").onclick = () => fireExo();
+    $("btnEndotoxinCard").onclick = () => fireEndo();
+    $("btnVkTriggerEndo").onclick = () => fireEndo();
+    $("btnCastVkCard").onclick = () => {
+      const c = state.vkHand.find((x) => x.selected);
+      if (!c) return log("Chưa chọn thẻ độc lực VK.");
+      if (c.used) return log(`Thẻ ${c.id} đã dùng trong lượt này (mỗi thẻ chỉ dùng 1 lần/lượt).`);
+      const vk = state.vkSlot;
+      const kind = c.kind || { VK01: "exo", VK02: "endo", VK03: "armor" }[c.id] || "toxin";
+      let ok = false;
+      if (kind === "exo") {
+        ok = fireExo(c.dmg);
+        if (!ok) log("Thẻ Ngoại độc tố cần đã chốt xí ngầu, còn mặt EXO, đòn < 2 và chưa hết giới hạn độc lực.");
+      } else if (kind === "endo") {
+        ok = fireEndo();
+        if (!ok) log("Thẻ Nội độc tố cần đã chốt xí ngầu, ≥ 2 mặt ENDO và chưa hết giới hạn độc lực.");
+      } else if (kind === "armor") {
+        const lead = state.vkField[0];
+        if (!lead) return log("Sân không có VK để cộng Giáp.");
+        if (lead.armor >= 3) return log("VK đầu sân đã đạt Giáp tối đa (3).");
+        lead.armor += 1;
+        ok = true;
+        log(`Phóng ${c.id}: +1 Giáp kháng cho ${lead.id}.`);
+      } else {
+        if (vk.virUsed >= state.cfg.virulenceCap) return log("Đã hết giới hạn đánh độc lực của lượt này.");
+        vk.virUsed += 1;
+        state.organs[state.selectedOrgan] = Math.max(0, state.organs[state.selectedOrgan] - c.dmg);
+        if (!organMode()) state.bsHp = Math.max(0, state.bsHp - c.dmg);
+        ok = true;
+        log(`Độc lực ${c.id} → ${state.selectedOrgan}: -${c.dmg} LP.`);
+        checkOrganSiege();
+      }
+      if (ok) c.used = true;
+      render();
+    };
+    $("btnCloneVk").onclick = () => {
+      const vk = state.vkSlot;
+      if (!vk.ready || vk.clone < 1 || vk.cloneUsed || state.vkField.some((x) => x.isClone) || state.vkField.length >= 5) return;
+      vk.cloneUsed = true;
+      vk.clone = 0;
+      const s = state.vkField[0] || AGENTS[0];
+      const hp = Math.max(1, Math.min(7, Math.ceil(s.hp / 2)));
+      state.vkField.push({ id: s.id, name: `${s.name} (bản sao)`, hp, maxHp: hp, armor: 1, isClone: true });
+      log(`CLONE gọi bản sao ${s.id} (HP ${hp}, 1 Giáp).`);
+      render();
+    };
+    $("btnDysbiosis").onclick = () => {
+      const vk = state.vkSlot;
+      if (!vk.ready || vk.dysb < 1 || vk.dysbUsed) return;
+      vk.dysbUsed = true;
+      vk.dysb = 0;
+      const keep = Math.min(5, state.cfg.handCap);
+      const KINDS = [
+        ["exo", "Ngoại độc tố", 200, 0, "Cần 1 mặt EXO"],
+        ["endo", "Nội độc tố", 0, 0, "Cần 2 mặt ENDO"],
+        ["armor", "Kháng thuốc", 0, 0, "+1 Giáp kháng VK"],
+        ["toxin", "Độc lực trực tiếp", 150, 0, "Đánh cơ quan · tính giới hạn độc lực"],
+        ["toxin", "Độc lực trực tiếp", 150, 0, "Đánh cơ quan · tính giới hạn độc lực"]
+      ];
+      state.vkHand = Array.from({ length: keep }, (_, i) => {
+        const [kind, name, dmg, , note] = KINDS[i];
+        return { id: `VK0${i + 1}`, kind, name: `${name} (sau DYSB)`, dmg, dmgText: kind === "endo" ? "HP×k" : undefined, note, selected: !i, used: false };
+      });
+      log(`DYSB: đổi ${keep} lá mới.`);
+      render();
+    };
+    $("btnSwapDoctor").onclick = swapDoctor;
+    $("btnFinishDoctorShift").onclick = swapDoctor;
+    $("btnEndTurn").onclick = endTurn;
+    $("btnRunProAiNow").onclick = endTurn;
+    $("btnNewMatch").onclick = () => startMatch($("v2RuleOption").value);
+    $("btnApplyAllRules").onclick = () => { startMatch($("v2RuleOption").value); $("v6RuleOptionsModal").close(); };
+    $("btnOpenRuleOptions").onclick = () => $("v6RuleOptionsModal").showModal();
+    $("btnCloseRuleOptions").onclick = () => $("v6RuleOptionsModal").close();
+    $("btnToggleRules").onclick = () => { $("v2RulesPanel").hidden = !$("v2RulesPanel").hidden; };
+    $("playModeSelect").onchange = () => {
+      state.playMode = $("playModeSelect").value;
+      $("v6ModeSelect").value = state.playMode === "PVP" ? "bs_vk" : state.playMode === "AI_VK" ? "2bs_ai" : "vk_ai";
+      state.cfg.mode = $("v6ModeSelect").value;
+      log(`Chuyển chế độ sang ${state.playMode}.`);
+      render();
+    };
+
+    const getLib = () => state.customLib || { agents: AGENTS, drugs: DRUGS, supports: SUPPORTS, combos: COMBOS, dlc: DLC_AI };
+    const drawLib = (tab) => {
+      state.libTab = tab;
+      $("v2LibraryBody").innerHTML = (getLib()[tab] || []).map((it) =>
+        `<div style="padding:6px 0;border-bottom:1px solid #1e3a4c;"><strong>${it.id} — ${it.name}</strong><div>${it.effect}</div></div>`
+      ).join("");
+    };
+    $("btnOpenLibrary").onclick = () => { drawLib(state.libTab); $("v2LibraryModal").showModal(); };
+    $("btnCloseLibrary").onclick = () => $("v2LibraryModal").close();
+    document.querySelectorAll("[data-libtab]").forEach((b) => { b.onclick = () => drawLib(b.dataset.libtab); });
+    $("btnExportJson").onclick = () => {
+      const blob = new Blob([JSON.stringify({ version: "BIO-MECHA-V6.1", exportedAt: new Date().toISOString(), state, library: getLib() }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "bio-mecha-v6.1-backup.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+    $("btnImportJson").onclick = () => { $("jsonFileInput").value = ""; $("jsonFileInput").click(); };
+    $("jsonFileInput").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(String(r.result || "{}"));
+          if (p.library) state.customLib = p.library;
+          if (p.state && typeof p.state === "object") Object.assign(state, p.state);
+          log(`Đã nhập JSON từ ${f.name}.`);
+          render();
+        } catch (err) { log(`Lỗi JSON: ${err.message}`); }
+      };
+      r.readAsText(f);
+    };
+
+    render();
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const core = window.V61;
+    if (!core) return;
+    const { $, state, log, organMode } = core;
+
+    const banner = document.createElement("div");
+    banner.id = "matchOutcomeBanner";
+    banner.hidden = true;
+    banner.style.cssText =
+      "position:fixed;inset:auto 16px 16px 16px;z-index:99;padding:12px 14px;border-radius:10px;" +
+      "border:2px solid #22d3ee;background:#071a26;color:#e2f1f8;display:flex;justify-content:space-between;align-items:center;gap:10px;";
+    banner.innerHTML = '<strong id="matchOutcomeText"></strong><button type="button" id="btnOutcomeRestart">Nạp ván mới</button>';
+    document.body.appendChild(banner);
+    $("btnOutcomeRestart").onclick = () => $("btnNewMatch").click();
+
+    const ACTION_IDS = [
+      "btnRollBsDice", "btnCallLabCard", "btnCallComboCard", "btnLabStripArmor",
+      "btnTeamTrayB", "btnTeamHeal", "btnCastBsCards", "btnPickTrayB",
+      "btnRollVkDice", "btnCloneVk", "btnDysbiosis", "btnEndotoxinCard",
+      "btnExotoxinCard", "btnCastVkCard", "btnEndTurn", "btnEndTurnR", "btnRunProAiNow"
+    ];
+
+    const evaluateOutcome = () => {
+      const down = Object.values(state.organs).filter((v) => v <= 0).length;
+      if (organMode()) {
+        if (down >= state.cfg.organsDown) return `THUA — Đã sập ${down} / ${state.cfg.organsDown} cơ quan.`;
+        if (state.kills >= state.cfg.kills || state.vkField.length === 0) {
+          return `THẮNG — Hoàn thành Đột kích Cơ quan (mới sập ${down} / ${state.cfg.organsDown}).`;
+        }
+        return "";
+      }
+      if (state.kills >= state.cfg.kills || state.vkHp <= 0) {
+        return `THẮNG — Đã diệt ${state.kills} / ${state.cfg.kills} VK (HP gốc VK: ${state.vkHp}).`;
+      }
+      if (state.bsHp <= 0 || down >= state.cfg.organsDown) {
+        return `THUA — HP gốc BS: ${state.bsHp.toLocaleString("vi-VN")} · Cơ quan sập: ${down} / ${state.cfg.organsDown}.`;
+      }
+      if (state.turnLimit && state.turn > state.turnLimit) {
+        return `THUA — Đã hết ${state.turnLimit} lượt giải đố (diệt ${state.kills} / ${state.cfg.kills} VK).`;
+      }
+      return "";
+    };
+
+    let lastMsg = "";
+    const checkAndLock = () => {
+      const msg = evaluateOutcome();
+      banner.hidden = !msg;
+      document.body.classList.toggle("match-over", Boolean(msg));
+      if (msg) {
+        $("matchOutcomeText").textContent = msg;
+        ACTION_IDS.forEach((id) => { if ($(id)) $(id).disabled = true; });
+        document.querySelectorAll(".dlc-chip").forEach((b) => { b.disabled = true; });
+        if (msg !== lastMsg) {
+          lastMsg = msg;
+          log(msg);
+        }
+      } else {
+        lastMsg = "";
+      }
+    };
+
+    document.addEventListener("click", () => setTimeout(checkAndLock, 0));
+    checkAndLock();
+  })();
+  </script>
+  <style>
+    .dual-tray-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .tray-pane {
+      background: #071520;
+      border: 1px solid #1e3f54;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .tray-pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #9ec0d4;
+      margin-bottom: 6px;
+    }
+    .combo-live-bar {
+      margin: 6px 0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #f59e0b;
+      background: #23190a;
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .marked-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #22d3ee;
+      background: #082f49;
+      color: #67e8f9;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .mate-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .mate-card {
+      padding: 7px;
+      border-radius: 7px;
+      background: #0c202e;
+      border: 1px solid #214156;
+      border-left: 3px solid #f59e0b;
+      font-size: 11px;
+    }
+    @media (max-width: 820px) {
+      .dual-tray-grid, .mate-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script>
+  (() => {
+    const core = window.V61;
+    if (!core) return;
+    const { $, state, curHand, setPhase, log, render } = core;
+
+    const COMBO_RULES = [
+      { id: "C01", a: "D09", b: "D10", bonus: 4, strip: 0, label: "D09 + D10", desc: "Xuyên Giáp MBL (M08), +4 DMG." },
+      { id: "C02", a: "D15", b: "D16", bonus: 3, strip: 0, label: "D15 + D16", desc: "Lao nhạy (M11), +3 DMG." },
+      { id: "C03", a: "D19", b: "D20", bonus: 0, strip: 1, label: "D19 + D20", desc: "MDR-TB (M12), bỏ 1 Giáp." },
+      { id: "C04", a: "D04", b: "D05", bonus: 2, strip: 0, label: "D04 + D05", desc: "MRSA (M02), +2 DMG." },
+      { id: "C05", a: "D08", b: "D06", bonus: 2, strip: 0, label: "D08 + D06", desc: "Gram (-), +2 DMG khi còn Giáp." },
+      { id: "C06", a: "D11", b: "D14", bonus: 3, strip: 0, label: "D11 + D14", desc: "CRE KPC (M07), +3 DMG." },
+      { id: "C07", a: "D13", b: "D14", bonus: 0, strip: 1, label: "D13 + D14", desc: "CRAB (M09), gỡ thêm 1 Giáp." },
+      { id: "C08", a: "D23", b: "D24", bonus: 3, strip: 0, label: "D23 + D24", desc: "Aspergillus (M14), +3 DMG." },
+      { id: "C09", a: "D22", b: "D21", bonus: 2, strip: 0, label: "D22 + D21", desc: "Candida (M13), +2 DMG." }
+    ];
+
+    const baseCode = (id) => String(id || "").split("#")[0].toUpperCase();
+
+    const detectCombo = (picked) => {
+      if (picked.length !== 2) return null;
+      const c1 = baseCode(picked[0].id);
+      const c2 = baseCode(picked[1].id);
+      const exact = COMBO_RULES.find((r) => (c1 === r.a && c2 === r.b) || (c1 === r.b && c2 === r.a));
+      if (exact) return exact;
+      const hasS01 = c1 === "S01" || c2 === "S01";
+      const hasDrug = c1.startsWith("D") || c2.startsWith("D");
+      if (hasS01 && hasDrug) {
+        return { id: "C10", bonus: 0, strip: 1, label: "S01 + Thuốc", desc: "Gỡ 1 Giáp trước khi đánh." };
+      }
+      return null;
+    };
+
+    const handBox = $("bsHandBox");
+    if (!handBox || $("dualDoctorTrays")) return;
+
+    const liveBar = document.createElement("div");
+    liveBar.id = "comboLiveBar";
+    liveBar.className = "combo-live-bar";
+    liveBar.hidden = true;
+
+    const dualWrap = document.createElement("div");
+    dualWrap.id = "dualDoctorTrays";
+    dualWrap.className = "dual-tray-grid";
+
+    const leftPane = document.createElement("div");
+    leftPane.className = "tray-pane";
+    leftPane.innerHTML = `<div class="tray-pane-head"><strong class="bs" id="leftTrayLabel">TAY ĐANG TRỰC</strong><span>Chọn 2 lá khớp để kích hoạt Combo</span></div>`;
+
+    const rightPane = document.createElement("div");
+    rightPane.className = "tray-pane";
+    rightPane.innerHTML =
+      `<div class="tray-pane-head"><strong class="bs" id="rightTrayLabel">KHAY CHỜ ĐẶT ÚP → BÁC SĨ B</strong><span id="rightTrayCount">Trống</span></div>` +
+      `<div id="trayQueueCards" class="strip" style="margin-bottom:8px;"></div>` +
+      `<div style="font-size:11px;color:#9ec0d4;">Tay đồng đội hiện có:</div>` +
+      `<div id="mateHandCards" class="mate-grid"></div>`;
+
+    handBox.insertAdjacentElement("beforebegin", liveBar);
+    handBox.insertAdjacentElement("beforebegin", dualWrap);
+    leftPane.appendChild(handBox);
+    dualWrap.appendChild(leftPane);
+    dualWrap.appendChild(rightPane);
+
+    const syncComboAndTrays = () => {
+      const hand = curHand();
+      const picked = hand.filter((c) => c.selected);
+      const combo = detectCombo(picked);
+
+      liveBar.hidden = !combo;
+      if (combo) {
+        liveBar.textContent = `TỰ PHÁT HIỆN COMBO ${combo.id} (${combo.label}) — ${combo.desc}`;
+      }
+
+      handBox.querySelectorAll("[data-bshand]").forEach((cardEl) => {
+        const idx = Number(cardEl.dataset.bshand);
+        const isPicked = Boolean(hand[idx]?.selected);
+        cardEl.querySelector(".marked-tag")?.remove();
+        if (isPicked) {
+          const tag = document.createElement("span");
+          tag.className = "marked-tag";
+          tag.textContent = "ĐÃ ĐÁNH DẤU";
+          cardEl.querySelector("strong")?.insertAdjacentElement("afterend", tag);
+        }
+      });
+
+      const doc = state.activeDoc;
+      const mateDoc = doc === "A" ? "B" : "A";
+      const mateHand = doc === "A" ? state.handB : state.handA;
+      $("leftTrayLabel").textContent = `TAY BÁC SĨ ${doc} (ĐANG TRỰC)`;
+      $("rightTrayLabel").textContent = `KHAY CHỜ ĐẶT ÚP → BÁC SĨ ${mateDoc}`;
+      $("rightTrayCount").textContent = state.trayB.length ? `${state.trayB.length} lá đang chờ` : "Khay chờ đang trống";
+
+      $("trayQueueCards").innerHTML = state.trayB.length
+        ? state.trayB
+            .map((c) => `<div class="mate-card" style="border-left-color:#22d3ee;"><strong>${c.id}</strong><div>${c.name}</div></div>`)
+            .join("")
+        : "";
+
+      $("mateHandCards").innerHTML = mateHand.length
+        ? mateHand
+            .map((c) => `<div class="mate-card"><strong>${c.id}</strong><div>${c.name}</div><div style="color:#8fb1c5;">${c.note}</div></div>`)
+            .join("")
+        : `<div style="font-size:11px;color:#64748b;">Chưa có lá trên tay BS ${mateDoc}.</div>`;
+    };
+
+    const { checkOrganSiege } = window.V61_ACT;
+    const isSup = (c) => /^S\d\d$/.test(baseCode(c.id));
+    const drugBonus = (c, tg) => {
+      const k = baseCode(c.id);
+      let b = 0;
+      if (k === "D01" && tg.id === "M03") b += 1;
+      if (k === "D06" && tg.armor > 0) b += 1;
+      if (k === "D17" && /^M1[12]$/.test(tg.id) && tg.hp < tg.maxHp) b += 2;
+      return b;
+    };
+
+    // Phóng các lá đang chọn. Trả về mảng id đã dùng (hoặc null nếu không phóng được).
+    const castSelected = () => {
+      const hand = curHand();
+      const picked = hand.filter((c) => c.selected);
+      if (!picked.length) return null;
+      const target = state.vkField[state.selectedVk >= 0 ? state.selectedVk : 0];
+      const combo = detectCombo(picked);
+      const comboS01 = Boolean(combo && combo.id === "C10");
+      const supports = comboS01 ? [] : picked.filter(isSup);
+      const attackers = picked.filter((c) => !isSup(c) || comboS01);
+      const spent = new Set();
+      const notes = [];
+
+      supports.forEach((c) => {
+        const k = baseCode(c.id);
+        if (k === "S01") {
+          if (!target || target.armor <= 0) { notes.push("S01: không có Giáp để gỡ (giữ lại lá)"); return; }
+          target.armor -= 1;
+          notes.push(`S01 gỡ 1 Giáp ${target.id}`);
+        } else if (k === "S02") {
+          state.organs[state.selectedOrgan] = Math.min(2000, state.organs[state.selectedOrgan] + 200);
+          if (state.tox > 0) state.tox -= 1;
+          notes.push(`S02 hồi +200 LP ${state.selectedOrgan}, xóa 1 Độc thận`);
+        } else if (k === "S03") {
+          state.cloneBlock = (state.cloneBlock || 0) + 1;
+          notes.push("S03 sẵn sàng chặn 1 lần CLONE");
+        } else if (k === "S04") {
+          const p = state.toxPenaltyTurn;
+          if (p && p.turn === state.turn) {
+            state.bsHp = Math.min(state.bsMaxHp, state.bsHp + p.amt);
+            state.toxPenaltyTurn = null;
+            notes.push(`S04 hoàn lại ${p.amt} HP phạt Độc thận`);
+          } else {
+            state.toxShield = true;
+            notes.push("S04 miễn phạt Độc thận lượt này");
+          }
+        } else if (k === "S05") {
+          state.exoHalf = true;
+          notes.push("S05 giảm 50% Ngoại độc tố kế tiếp");
+        } else if (k === "S06") {
+          state.nextAtkBonus = (state.nextAtkBonus || 0) + 1;
+          notes.push("S06 +1 DMG cho đòn kế tiếp");
+        }
+        spent.add(c);
+      });
+
+      let head = "";
+      if (attackers.length) {
+        if (!target) { log("Không có VK làm mục tiêu."); return null; }
+        if (combo && combo.strip > 0) target.armor = Math.max(0, target.armor - combo.strip);
+        const bs = state.bsSlots[state.activeDoc];
+        const raw = attackers.reduce((s, c) => s + (c.dmg || 0), 0);
+        const comboBonus = combo ? combo.bonus : 0;
+        const drugB = attackers.reduce((s, c) => s + drugBonus(c, target), 0);
+        const iv = Math.min(3, bs.iv || 0);
+        bs.iv = (bs.iv || 0) - iv;
+        const extra = state.nextAtkBonus || 0;
+        state.nextAtkBonus = 0;
+        const pierce = attackers.filter((c) => c.fromTray).length * 2;
+        let dmg = Math.max(0, raw + comboBonus + drugB + iv + extra + pierce - Math.max(0, target.armor - pierce));
+        if (state.dmgShield > 0) {
+          const cut = Math.min(dmg, state.dmgShield);
+          dmg -= cut;
+          state.dmgShield = 0;
+          notes.push(`AI03 phản đòn: -${cut} DMG`);
+        }
+        const dealt = Math.min(dmg, target.hp);
+        target.hp = Math.max(0, target.hp - dmg);
+        state.vkHp = Math.max(0, state.vkHp - dealt);
+        attackers.forEach((c) => spent.add(c));
+        const bits = [];
+        if (comboBonus) bits.push(`Combo +${comboBonus}`);
+        if (drugB) bits.push(`đặc tính thuốc +${drugB}`);
+        if (iv) bits.push(`IV +${iv}`);
+        if (extra) bits.push(`S06 +${extra}`);
+        head = combo ? `Combo ${combo.id} (${combo.label})` : attackers.map((c) => baseCode(c.id)).join(" + ");
+        if (target.hp === 0) {
+          state.vkField = state.vkField.filter((x) => x !== target);
+          state.kills += 1;
+          state.selectedVk = -1;
+          log(`${head} tiêu diệt ${target.id}!${bits.length ? " (" + bits.join(", ") + ")" : ""}`);
+        } else {
+          log(`${head} → ${target.id}: -${dmg} HP (còn ${target.hp}/${target.maxHp})${bits.length ? " [" + bits.join(", ") + "]" : ""}.`);
+        }
+      }
+      if (notes.length) log(notes.join(" · "));
+      if (!spent.size) { picked.forEach((c) => { c.selected = false; }); render(); return null; }
+      const rest = hand.filter((c) => !spent.has(c));
+      rest.forEach((c) => { c.selected = false; });
+      if (state.activeDoc === "A") state.handA = rest; else state.handB = rest;
+      setPhase(4);
+      checkOrganSiege();
+      render();
+      syncComboAndTrays();
+      return [...spent].map((c) => baseCode(c.id));
+    };
+    window.V61_CASTCORE = { castSelected, detectCombo, isSup, baseCode };
+    $("btnCastBsCards").onclick = () => { castSelected(); };
+
+    document.addEventListener("click", () => setTimeout(syncComboAndTrays, 0));
+    syncComboAndTrays();
+  })();
+  </script>
+
+
+  <script>
+  (() => {
+    const core = window.V61;
+    if (!core) return;
+    const { $, state, curHand, log, render } = core;
+
+    $("btnTeamTrayB").onclick = () => {
+      if (state.playMode === "AI_BS") return;
+      const bs = state.bsSlots[state.activeDoc];
+      if (!bs.ready || bs.team < 1 || state.cfg.mode !== "2bs_ai") {
+        return log("Cần chốt 3 lần đổ, còn ≥ 1 mặt TEAM và đang ở chế độ 2 BS vs VK AI.");
+      }
+
+      const hand = curHand();
+      if (!hand.length) return log("Không còn lá trên tay để chuyền Khay B.");
+
+      const markedIdx = hand.findIndex((c) => c.selected);
+      const targetIdx = markedIdx >= 0 ? markedIdx : hand.length - 1;
+      const [card] = hand.splice(targetIdx, 1);
+
+      bs.team -= 1;
+      card.selected = false;
+      state.trayB.push(card);
+
+      const mate = state.activeDoc === "A" ? "B" : "A";
+      log(`TEAM: đã chuyển lá ${card.id} (${card.name}) sang Khay chờ BS ${mate} (còn ${bs.team} TEAM).`);
+      render();
+    };
+  })();
+  </script>
+
+
+  <script>
+  (() => {
+    const core = window.V61;
+    if (!core) return;
+    const { $, AGENTS, DRUGS, state, curHand, log, render } = core;
+
+    // 1. Cân bằng mặc định k = 30 cho thang 10.000 LP / 2.000 LP mỗi cơ quan
+    if (state.cfg.k === 35) {
+      state.cfg.k = 30;
+      if ($("kFactor")) $("kFactor").value = "30";
+    }
+
+    // 2. Tự bổ sung tác nhân kế tiếp từ M01–M14 khi sân trống mà chưa đủ số ca cần diệt
+    const refillNextAgentIfNeeded = () => {
+      if (state.fixedHand) return;
+      if (state.vkField.length === 0 && state.kills < state.cfg.kills && state.vkHp > 0) {
+        const nextIdx = (state.kills + state.turn) % AGENTS.length;
+        const tpl = AGENTS[nextIdx];
+        const hp = Math.min(tpl.hp, state.vkHp);
+        state.vkField.push({ ...tpl, hp, maxHp: tpl.maxHp, armor: Math.min(3, tpl.armor) });
+        log(`Tiếp viện tác nhân mới: ${tpl.id} · ${tpl.name} (HP ${hp}/${tpl.maxHp}, Giáp ${Math.min(3, tpl.armor)}).`);
+      }
+    };
+
+    // 3. Khóa TEAM chuyền Khay B nếu đang đánh dấu >= 2 lá (tránh tách nhầm cặp Combo)
+    const prevTeamTray = $("btnTeamTrayB").onclick;
+    $("btnTeamTrayB").onclick = () => {
+      const markedCount = curHand().filter((c) => c.selected).length;
+      if (markedCount >= 2) {
+        return log("Đang đánh dấu ≥ 2 lá (cặp Combo) — bỏ bớt để chỉ chọn đúng 1 lá khi chuyền Khay B.");
+      }
+      if (typeof prevTeamTray === "function") prevTeamTray();
+    };
+
+    // 4. Rút bù đầu lượt cho cả BS A và BS B khi không phải mode giải đố tay cố định
+    const prevEndTurn = $("btnEndTurn").onclick;
+    const wrappedEnd = () => {
+      if (typeof prevEndTurn === "function") prevEndTurn();
+      if (!state.fixedHand) {
+        if (state.handA.length === 0) {
+          const dA = DRUGS[state.turn % DRUGS.length];
+          state.handA.push({ id: dA.id, name: dA.name, dmg: dA.dmg, note: "Rút bù đầu lượt (A)", selected: false });
+          log(`Rút bù cho BS A: ${dA.id} ${dA.name}.`);
+        }
+        if (state.cfg.mode === "2bs_ai" && state.handB.length === 0) {
+          const dB = DRUGS[(state.turn + 3) % DRUGS.length];
+          state.handB.push({ id: dB.id, name: dB.name, dmg: dB.dmg, note: "Rút bù đầu lượt (B)", selected: false });
+          log(`Rút bù cho BS B: ${dB.id} ${dB.name}.`);
+        }
+      }
+      refillNextAgentIfNeeded();
+      render();
+    };
+    $("btnEndTurn").onclick = wrappedEnd;
+    $("btnEndTurnR").onclick = wrappedEnd;
+    $("btnRunProAiNow").onclick = wrappedEnd;
+
+    // 5. Tự thả ca tiếp viện ngay sau khi tiêu diệt tác nhân cuối trên sân
+    document.addEventListener("click", (e) => {
+      if (e.target instanceof Element && e.target.closest("#btnCastBsCards")) {
+        setTimeout(() => {
+          refillNextAgentIfNeeded();
+          render();
+        }, 0);
+      }
+    });
+
+    refillNextAgentIfNeeded();
+    render();
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const core = window.V61;
+    if (!core) return;
+    const { $, state, log, render } = core;
+
+    $("btnCloneVk").onclick = () => {
+      if (state.playMode === "AI_VK") return;
+      const vk = state.vkSlot;
+      if (!vk.ready || vk.clone < 1) {
+        return log("CLONE: cần chốt đủ 3 lần đổ và còn ít nhất 1 mặt 3.");
+      }
+      if (vk.cloneUsed) {
+        return log("CLONE: mỗi lượt chỉ kích hoạt tối đa 1 lần.");
+      }
+
+      if (state.cloneBlock > 0) {
+        state.cloneBlock -= 1;
+        vk.cloneUsed = true;
+        vk.clone = 0;
+        log("CLONE bị chặn bởi Rửa tay & Cách ly (S03).");
+        return render();
+      }
+      const hasCloneOnBoard = state.vkField.some((x) => x.isClone);
+      if (hasCloneOnBoard || state.vkField.length >= 5) {
+        vk.cloneUsed = true;
+        vk.clone = 0;
+        if (state.vkHand.length < state.cfg.handCap) {
+          state.vkHand.push({
+            id: "VK-CLONE",
+            kind: "toxin",
+            used: false,
+            name: "Độc lực dự phòng (từ CLONE)",
+            dmg: 150,
+            note: "Sân đã có bản sao / đủ 5 VK",
+            selected: false
+          });
+          log("CLONE: sân đã có bản sao nên chuyển sang rút 1 lá độc lực lên tay.");
+        } else {
+          log(`CLONE: sân đã có bản sao và tay VK đã chạm trần x=${state.cfg.handCap}.`);
+        }
+        return render();
+      }
+
+      const src = state.vkField[0] || core.AGENTS[0];
+      const hp = Math.max(1, Math.min(7, Math.ceil(src.hp / 2)));
+      vk.cloneUsed = true;
+      vk.clone = 0;
+      state.vkField.push({
+        id: src.id,
+        name: `${src.name} (bản sao)`,
+        hp,
+        maxHp: hp,
+        armor: 1,
+        isClone: true
+      });
+      log(`CLONE: gọi bản sao ${src.id} (HP ${hp}, 1 Giáp).`);
+      render();
+    };
+  })();
+  </script>
+
+
+  <script>
+  (() => {
+    const core = window.V61;
+    if (!core) return;
+    const { $, state, render } = core;
+
+    // đồng bộ ô chọn chế độ với state (trước đây select hiện "2 người" nhưng state là "AI_VK")
+    $("playModeSelect").value = state.playMode;
+    $("v6ModeSelect").value = state.cfg.mode;
+
+    /* ---------- Đổi hình nền ---------- */
+    const bubbles = (c) => `radial-gradient(circle at 12% 88%, ${c} 0 5px, transparent 6px), radial-gradient(circle at 28% 62%, ${c} 0 3px, transparent 4px), radial-gradient(circle at 47% 91%, ${c} 0 7px, transparent 8px), radial-gradient(circle at 63% 70%, ${c} 0 4px, transparent 5px), radial-gradient(circle at 81% 86%, ${c} 0 6px, transparent 7px), radial-gradient(circle at 92% 58%, ${c} 0 3px, transparent 4px)`;
+    const hexSvg = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='100'><path d='M28 66L0 50V16L28 0l28 16v34L28 66zM28 100L0 84V50M28 100l28-16V50' fill='none' stroke='%2322d3ee' stroke-opacity='0.13' stroke-width='1.5'/></svg>\")";
+    const BGS = [
+      { name: "Phòng Lab", css: "radial-gradient(ellipse at 15% 0%, #0b3a4f 0%, transparent 55%), radial-gradient(ellipse at 95% 100%, #3b0f2a 0%, transparent 50%), #06131c" },
+      { name: "Đáy biển sâu", css: `${bubbles("rgba(103,232,249,.28)")}, linear-gradient(180deg, #03324a 0%, #02202f 55%, #010d16 100%)` },
+      { name: "Mạch lục giác", css: `${hexSvg}, radial-gradient(ellipse at 50% 0%, #0d3b52 0%, transparent 65%), #050f17` },
+      { name: "Tinh vân tím", css: "radial-gradient(ellipse at 20% 15%, rgba(168,85,247,.38), transparent 55%), radial-gradient(ellipse at 85% 80%, rgba(236,72,153,.30), transparent 55%), radial-gradient(ellipse at 60% 40%, rgba(34,211,238,.14), transparent 50%), #0a0618" },
+      { name: "Ma trận xanh", css: "linear-gradient(rgba(34,197,94,.09) 1px, transparent 1px) 0 0/34px 34px, linear-gradient(90deg, rgba(34,197,94,.09) 1px, transparent 1px) 0 0/34px 34px, radial-gradient(ellipse at 50% 50%, #0a2a1a 0%, #030d08 80%)" },
+      { name: "Huyết cầu", css: `${bubbles("rgba(244,63,94,.30)")}, radial-gradient(ellipse at 50% 0%, #5b0f26 0%, transparent 60%), linear-gradient(#2a0713, #12030a)` },
+      { name: "Hoàng hôn y khoa", css: "linear-gradient(160deg, #0b1d33 0%, #1d3557 38%, #5a2a4a 72%, #2a1030 100%)" }
+    ];
+    const KEY = "bio61_bg", KEY_IMG = "bio61_bg_img";
+    let bgIdx = 0, customImg = null;
+    const applyBg = () => {
+      const root = document.documentElement;
+      if (bgIdx === -1 && customImg) {
+        root.style.setProperty("--bg-image", `linear-gradient(rgba(3,10,16,.45), rgba(3,10,16,.45)), url("${customImg}") center / cover`);
+        $("bgNameTag").textContent = "Nền: ảnh của bạn";
+      } else {
+        bgIdx = Math.max(0, bgIdx);
+        root.style.setProperty("--bg-image", BGS[bgIdx].css);
+        $("bgNameTag").textContent = `Nền: ${BGS[bgIdx].name} (${bgIdx + 1}/${BGS.length})`;
+      }
+      try { localStorage.setItem(KEY, String(bgIdx)); } catch (e) { /* bỏ qua */ }
+    };
+    try {
+      const s = localStorage.getItem(KEY);
+      const img = localStorage.getItem(KEY_IMG);
+      if (img) customImg = img;
+      if (s !== null) bgIdx = Number(s);
+      if (bgIdx === -1 && !customImg) bgIdx = 0;
+      if (!(bgIdx >= -1 && bgIdx < BGS.length)) bgIdx = 0;
+    } catch (e) { bgIdx = 0; }
+    $("btnChangeBg").onclick = () => { bgIdx = bgIdx === -1 ? 0 : (bgIdx + 1) % BGS.length; applyBg(); };
+    $("btnUploadBg").onclick = () => { $("bgFileInput").value = ""; $("bgFileInput").click(); };
+    $("bgFileInput").onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        customImg = String(r.result);
+        bgIdx = -1;
+        try { localStorage.setItem(KEY_IMG, customImg); } catch (err) { /* ảnh quá lớn: chỉ dùng trong phiên này */ }
+        applyBg();
+      };
+      r.readAsDataURL(f);
+    };
+    applyBg();
+
+    /* ---------- Bàn đấu 3D: bật/tắt, độ nghiêng ---------- */
+    const stage = $("stage3d"), board = $("board3d");
+    let tilt = 46, on3d = true;
+    const fitStage = () => {
+      const deg = on3d ? tilt : 0;
+      document.documentElement.style.setProperty("--tilt", `${deg}deg`);
+      document.body.classList.toggle("flat3d", !on3d || deg === 0);
+      const h = board.offsetHeight;
+      stage.style.marginTop = `${-(h * 0.72 * (1 - Math.cos((deg * Math.PI) / 180))).toFixed(0)}px`;
+      stage.style.marginBottom = deg ? "28px" : "6px";
+    };
+    $("tiltRange").oninput = (e) => { tilt = Number(e.target.value); on3d = tilt > 0; $("btnToggle3D").textContent = `Bàn 3D: ${on3d ? "Bật" : "Tắt"}`; fitStage(); };
+    $("btnToggle3D").onclick = () => {
+      on3d = !on3d;
+      if (on3d && tilt === 0) { tilt = 46; $("tiltRange").value = 46; }
+      $("btnToggle3D").textContent = `Bàn 3D: ${on3d ? "Bật" : "Tắt"}`;
+      fitStage();
+    };
+    if (typeof ResizeObserver === "function") new ResizeObserver(fitStage).observe(board);
+    window.addEventListener("resize", fitStage);
+    fitStage();
+    render();
+  })();
+  </script>
+  <script>
+  (() => {
+    const core = window.V61;
+    if (!core) return;
+    const { $, state, log, render } = core;
+    // Chọn chế độ trong hộp thoại Option luật phải đổi luôn người điều khiển (trước đây VK vẫn bị máy khóa)
+    const MAP = { bs_vk: "PVP", "2bs_ai": "AI_VK", vk_ai: "AI_BS" };
+    const NAME = { PVP: "2 người (tự điều khiển)", AI_VK: "Máy cầm VK", AI_BS: "Máy cầm BS" };
+    $("v6ModeSelect").addEventListener("change", () => {
+      const m = MAP[$("v6ModeSelect").value];
+      if (!m) return;
+      state.playMode = m;
+      $("playModeSelect").value = m;
+      state.cfg.mode = $("v6ModeSelect").value;
+      log(`Chế độ chơi: ${NAME[m]}.`);
+      render();
+    });
+  })();
+  </script>
+
+
+  <script>
+  (() => {
+    const core = window.V61;
+    if (!core) return;
+    const { $, state, log, render } = core;
+
+    // 1. Đồng bộ 2 chiều giữa Dropdown ngoài thanh công cụ và Dropdown trong Option luật chơi
+    const MODE_TO_CFG = { PVP: "bs_vk", AI_VK: "2bs_ai", AI_BS: "vk_ai" };
+    const CFG_TO_MODE = { bs_vk: "PVP", "2bs_ai": "AI_VK", vk_ai: "AI_BS" };
+    const MODE_NAMES = {
+      PVP: "2 người (tự điều khiển)",
+      AI_VK: "Đánh với máy — Máy cầm VK",
+      AI_BS: "Đánh với máy — Máy cầm BS"
+    };
+
+    const syncPlayMode = (newPlayMode, fromModal = false) => {
+      state.playMode = newPlayMode;
+      $("playModeSelect").value = newPlayMode;
+      if (!fromModal && MODE_TO_CFG[newPlayMode]) {
+        state.cfg.mode = MODE_TO_CFG[newPlayMode];
+        $("v6ModeSelect").value = state.cfg.mode;
+      }
+      // Xóa trạng thái chọn thẻ lơ lửng của phe vừa giao cho Máy
+      if (newPlayMode === "AI_BS") {
+        state.handA.forEach(c => c.selected = false);
+        state.handB.forEach(c => c.selected = false);
+      } else if (newPlayMode === "AI_VK") {
+        state.vkHand.forEach(c => c.selected = false);
+      }
+      log(`Đã chuyển sang: ${MODE_NAMES[newPlayMode] || newPlayMode}.`);
+      render();
+    };
+
+    $("playModeSelect").onchange = () => syncPlayMode($("playModeSelect").value, false);
+    $("v6ModeSelect").onchange = () => {
+      state.cfg.mode = $("v6ModeSelect").value;
+      const mapped = CFG_TO_MODE[state.cfg.mode];
+      if (mapped) syncPlayMode(mapped, true);
+      else render();
+    };
+
+    // 2. Vá lỗi hàm render(): Đảm bảo mở khóa các nút Kết thúc lượt khi chưa hết trận & cập nhật đúng các chế độ
+    const origRender = core.render;
+    core.render = () => {
+      origRender();
+      const isMatchOver = document.body.classList.contains("match-over");
+      const lockBs = state.playMode === "AI_BS";
+      const lockVk = state.playMode === "AI_VK";
+      const dual = state.cfg.mode === "2bs_ai";
+
+      // Sửa lỗi: Luôn mở khóa nút Kết thúc lượt 2 bên nếu trận đấu đang diễn ra
+      if (!isMatchOver) {
+        if ($("btnEndTurn")) $("btnEndTurn").disabled = false;
+        if ($("btnEndTurnR")) $("btnEndTurnR").disabled = false;
+        if ($("btnRunProAiNow")) $("btnRunProAiNow").disabled = false;
+      }
+
+      // Cập nhật hiển thị nhãn nút Kết thúc lượt cho trực quan theo chế độ
+      if ($("btnEndTurn")) {
+        $("btnEndTurn").innerHTML = `⏭ KẾT THÚC LƯỢT<small>${lockBs ? "Máy BS tự đi khi chốt" : "nút bên phe BS"}</small>`;
+      }
+      if ($("btnEndTurnR")) {
+        $("btnEndTurnR").innerHTML = `⏭ KẾT THÚC LƯỢT<small>${lockVk ? "Máy VK tự đi khi chốt" : "nút bên phe VK"}</small>`;
+      }
+
+      // Đảm bảo các nút 2 Bác sĩ / Khay B bật tắt chính xác khi chuyển đổi chế độ
+      $("btnSwapDoctor").hidden = !dual;
+      $("btnPickTrayB").hidden = !dual;
+      $("btnFinishDoctorShift").hidden = !dual;
+      $("btnTeamTrayB").disabled = isMatchOver || lockBs || !state.bsSlots[state.activeDoc].ready || state.bsSlots[state.activeDoc].team < 1 || !dual;
+    };
+
+    // 3. Vá lỗi Nạp ván mới & Áp dụng Option: Gỡ bỏ trạng thái khóa trận cũ ngay lập tức
+    const origStartMatch = window.V61_FLOW.startMatch;
+    window.V61_FLOW.startMatch = (preset) => {
+      document.body.classList.remove("match-over");
+      const banner = $("matchOutcomeBanner");
+      if (banner) banner.hidden = true;
+
+      // Đồng bộ lại playMode theo lựa chọn trong Option trước khi tạo ván
+      const chosenCfgMode = $("v6ModeSelect").value;
+      if (CFG_TO_MODE[chosenCfgMode]) {
+        state.playMode = CFG_TO_MODE[chosenCfgMode];
+        $("playModeSelect").value = state.playMode;
+      }
+
+      origStartMatch(preset);
+      core.render();
+    };
+
+    // Gắn lại sự kiện cho các nút Nạp ván mới & Áp dụng luật để gọi bản đã vá lỗi
+    $("btnNewMatch").onclick = () => window.V61_FLOW.startMatch($("v2RuleOption").value);
+    $("btnApplyAllRules").onclick = () => {
+      window.V61_FLOW.startMatch($("v2RuleOption").value);
+      $("v6RuleOptionsModal").close();
+    };
+    if ($("btnOutcomeRestart")) {
+      $("btnOutcomeRestart").onclick = () => window.V61_FLOW.startMatch($("v2RuleOption").value);
+    }
+
+    // 4. Vá lỗi khi bấm "Máy đi & chốt lượt" hoặc đổi phe giữa chừng
+    const origEndTurn = $("btnEndTurn").onclick;
+    const safeEndTurn = () => {
+      if (document.body.classList.contains("match-over")) return;
+      if (typeof origEndTurn === "function") origEndTurn();
+      core.render();
+    };
+    $("btnEndTurn").onclick = safeEndTurn;
+    $("btnEndTurnR").onclick = safeEndTurn;
+    $("btnRunProAiNow").onclick = safeEndTurn;
+
+    // Chạy render lại lần đầu để đồng bộ giao diện
+    core.render();
+  })();
+  </script>
+
+<!-- ===== KHUNG 1/5: GIAO DIỆN & MODAL V6.4 ===== -->
+<style>
+  .v64-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; border: 1px solid #f59e0b; background: #261909; color: #fde68a; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .v64-badge:hover { border-color: #22d3ee; }
+  .ach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-top: 8px; }
+  .ach-card { padding: 9px; border-radius: 8px; border: 1px solid #1e3a4c; background: #0c212f; font-size: 12px; }
+  .ach-card.done { border-color: #22d3ee; background: #072636; }
+  .ach-card.unlocked { border-color: #f59e0b; background: #241809; }
+  .ach-status { float: right; font-size: 11px; font-weight: 800; }
+  .log-ai-step { color: #fda4af; padding-left: 10px; border-left: 2px solid #e11d48; margin: 2px 0; }
+  .log-bs-step { color: #5eead4; padding-left: 10px; border-left: 2px solid #0d9488; margin: 2px 0; }
+</style>
+
+<dialog id="v64CareerModal">
+  <div class="row" style="justify-content:space-between;margin:0 0 8px;">
+    <strong style="color:#fde68a;">🏆 HỒ SƠ THÀNH TÍCH, EVENT &amp; MỞ KHÓA CHỨC NĂNG</strong>
+    <button type="button" id="btnCloseCareer">Đóng</button>
+  </div>
+  <div id="v64SummaryBar" class="guide-box" style="margin-top:0;border-color:#f59e0b;background:#1f1508;color:#fde68a;"></div>
+  <div style="margin-top:10px;"><strong>🔓 MỞ KHÓA CHỨC NĂNG (DÙNG ĐIỂM TÍCH LŨY)</strong></div>
+  <div id="v64UnlockList" class="ach-grid"></div>
+  <div style="margin-top:12px;"><strong>🎖️ THÀNH TÍCH &amp; SỰ KIỆN ĐẶC BIỆT (EVENT)</strong></div>
+  <div id="v64EventList" class="ach-grid"></div>
+  <div class="row" style="justify-content:space-between;margin-top:12px;">
+    <button type="button" id="btnResetCareer" style="border-color:#e11d48;color:#fda4af;">Xóa dữ liệu thành tích</button>
+    <span style="font-size:11px;color:#8fb1c5;">Dữ liệu tự động lưu trên trình duyệt.</span>
+  </div>
+</dialog>
+<!-- ===== KHUNG 2/5: VÁ LỖI KHÓA NÚT & ĐỒNG BỘ CHẾ ĐỘ ===== -->
+<script>
+(() => {
+  const core = window.V61;
+  if (!core) return;
+  const { $, state, log, render } = core;
+
+  const MODE_TO_CFG = { PVP: "bs_vk", AI_VK: "2bs_ai", AI_BS: "vk_ai" };
+  const CFG_TO_MODE = { bs_vk: "PVP", "2bs_ai": "AI_VK", vk_ai: "AI_BS" };
+  const MODE_NAMES = {
+    PVP: "2 người (tự điều khiển)",
+    AI_VK: "Đánh với máy — Máy cầm VK",
+    AI_BS: "Đánh với máy — Máy cầm BS"
+  };
+
+  const syncPlayMode = (newPlayMode, fromModal = false) => {
+    state.playMode = newPlayMode;
+    $("playModeSelect").value = newPlayMode;
+    if (!fromModal && MODE_TO_CFG[newPlayMode]) {
+      state.cfg.mode = MODE_TO_CFG[newPlayMode];
+      $("v6ModeSelect").value = state.cfg.mode;
+    }
+    if (newPlayMode === "AI_BS") {
+      state.handA.forEach((c) => { c.selected = false; });
+      state.handB.forEach((c) => { c.selected = false; });
+    } else if (newPlayMode === "AI_VK") {
+      state.vkHand.forEach((c) => { c.selected = false; });
+    }
+    log(`Đã chuyển sang: ${MODE_NAMES[newPlayMode] || newPlayMode}.`);
+    render();
+  };
+
+  $("playModeSelect").onchange = () => syncPlayMode($("playModeSelect").value, false);
+  $("v6ModeSelect").onchange = () => {
+    state.cfg.mode = $("v6ModeSelect").value;
+    const mapped = CFG_TO_MODE[state.cfg.mode];
+    if (mapped) syncPlayMode(mapped, true);
+    else render();
+  };
+
+  const origRender = core.render;
+  core.render = () => {
+    origRender();
+    const isMatchOver = document.body.classList.contains("match-over");
+    const lockBs = state.playMode === "AI_BS";
+    const lockVk = state.playMode === "AI_VK";
+    const dual = state.cfg.mode === "2bs_ai";
+
+    if (!isMatchOver) {
+      if ($("btnEndTurn")) $("btnEndTurn").disabled = false;
+      if ($("btnEndTurnR")) $("btnEndTurnR").disabled = false;
+      if ($("btnRunProAiNow")) $("btnRunProAiNow").disabled = false;
+    }
+    if ($("btnEndTurn")) $("btnEndTurn").innerHTML = `⏭ KẾT THÚC LƯỢT<small>${lockBs ? "Máy BS tự đi khi chốt" : "nút bên phe BS"}</small>`;
+    if ($("btnEndTurnR")) $("btnEndTurnR").innerHTML = `⏭ KẾT THÚC LƯỢT<small>${lockVk ? "Máy VK tự đi khi chốt" : "nút bên phe VK"}</small>`;
+
+    $("btnSwapDoctor").hidden = !dual;
+    $("btnPickTrayB").hidden = !dual;
+    $("btnFinishDoctorShift").hidden = !dual;
+    $("btnTeamTrayB").disabled = isMatchOver || lockBs || !state.bsSlots[state.activeDoc].ready || state.bsSlots[state.activeDoc].team < 1 || !dual;
+  };
+})();
+</script>
+
+
+<!-- ===== KHUNG 3/5: TÁCH TỪNG BƯỚC HÀNH ĐỘNG AI & NHẬT KÝ CHI TIẾT ===== -->
+<script>
+(() => {
+  const core = window.V61;
+  if (!core) return;
+  const { $, pick, cnt, isHard, BS_FACES, VK_FACES, freshDice, DRUGS, SUPPORTS, DLC_AI, state, curHand } = core;
+  const { snapBs, snapVk, castDlc, fireExo, fireEndo } = window.V61_ACT;
+
+  const logStep = (msg, side = "vk") => {
+    const box = $("battleLog");
+    if (!box) return;
+    const d = document.createElement("div");
+    d.className = side === "bs" ? "log-bs-step" : "log-ai-step";
+    d.textContent = `[L${state.turn}] ${msg}`;
+    box.prepend(d);
+  };
+
+  window.V61_ACT.runAiTurn = () => {
+    if (state.playMode === "PVP" || state.aiRunning) return;
+    state.aiRunning = true;
+    const diff = state.difficulty || "resident";
+    const diffLabel = { intern: "Tập sự", resident: "Nội trú", expert: "Chuyên gia" }[diff] || "Nội trú";
+    const rec = { turn: state.turn, rolls: [], acts: [], sum: "" };
+
+    try {
+      if (state.playMode === "AI_VK") {
+        logStep(`🤖 BẮT ĐẦU LƯỢT MÁY (VK · ${diffLabel})`, "vk");
+        const vk = state.vkSlot;
+        vk.rolls = 0; vk.hardDone = false; vk.dice = freshDice(VK_FACES);
+        if (diff === "intern") state.exoHalf = true;
+
+        // Bước 1: Đổ xí ngầu từng lần
+        while (vk.rolls < 3) {
+          vk.rolls += 1;
+          vk.dice.forEach((d) => {
+            if (!d.locked) {
+              d.label = pick(VK_FACES);
+              if (isHard(d.label)) d.locked = true;
+            }
+          });
+          const rollDetail = `Đổ lần ${vk.rolls}/3: ${vk.dice.map((d) => `${d.label.split(" ")[0]}${d.locked ? "🔒" : ""}`).join(" · ")}`;
+          rec.rolls.push(rollDetail);
+          logStep(`① ${rollDetail}`, "vk");
+          if (cnt(vk.dice, "6 ·") >= 3) { vk.rolls = 3; break; }
+          vk.dice.forEach((d) => {
+            if (diff === "expert" && /^[123]\s·/.test(d.label)) d.locked = true;
+            else if (diff === "resident" && /^[12]\s·/.test(d.label)) d.locked = true;
+          });
+        }
+        snapVk(vk);
+        rec.sum = `VK (${diffLabel}) · EXO:${vk.exo} ENDO:${vk.endo} CLONE:${vk.clone} DYSB:${vk.dysb}`;
+
+        // Bước 2: Kỹ năng CLONE
+        if (vk.clone >= 1 && !vk.cloneUsed) {
+          vk.cloneUsed = true;
+          if (state.cloneBlock > 0) {
+            state.cloneBlock -= 1;
+            rec.acts.push("Bước 2 (CLONE): Bị S03 Rửa tay chặn đứng");
+            logStep("② Kỹ năng CLONE bị S03 Rửa tay & Cách ly chặn lại.", "vk");
+          } else if (state.vkField.length < 5 && !state.vkField.some((x) => x.isClone) && state.vkField[0]) {
+            const s = state.vkField[0];
+            const hp = Math.max(1, Math.min(7, Math.ceil(s.hp / 2)));
+            state.vkField.push({ id: s.id, name: `${s.name} (bản sao)`, hp, maxHp: hp, armor: 1, isClone: true });
+            rec.acts.push(`Bước 2 (CLONE): Nhân bản ${s.id} (HP ${hp}, Giáp 1)`);
+            logStep(`② Kích hoạt CLONE: tạo bản sao ${s.id} (HP ${hp}, 1 Giáp).`, "vk");
+          }
+        }
+
+        // Bước 3: Chọn mục tiêu & Phóng Độc lực
+        const weakOrg = (Object.entries(state.organs).filter(([, v]) => v > 0).sort((a, b) => a[1] - b[1])[0] || Object.entries(state.organs)[0])[0];
+        state.selectedOrgan = weakOrg;
+        logStep(`③ Khóa mục tiêu cơ quan yếu nhất: ${weakOrg} (${state.organs[weakOrg]} LP).`, "vk");
+
+        if (vk.endo >= 2 && fireEndo()) {
+          rec.acts.push(`Bước 3 (ENDO): Nổ Nội độc tố vào ${weakOrg}`);
+          logStep(`④ Kích hoạt Nội độc tố (ENDO) đánh thẳng vào ${weakOrg}.`, "vk");
+        }
+        while (vk.exo >= 1 && vk.exoHits < 2 && vk.virUsed < state.cfg.virulenceCap) {
+          if (!fireExo()) break;
+          rec.acts.push(`Bước 3 (EXO #${vk.exoHits}): Ngoại độc tố → ${weakOrg}`);
+          logStep(`④ Kích hoạt Ngoại độc tố (EXO đòn ${vk.exoHits}/2) → ${weakOrg}.`, "vk");
+        }
+
+        // Bước 4: Dùng thẻ DLC & Hiệu ứng độ khó
+        const lead = state.vkField[0];
+        const chosen = (diff === "intern") ? DLC_AI[0] : ((state.vkField.length === 1 && DLC_AI[6]) || (lead && lead.hp <= Math.ceil(lead.maxHp / 2) && DLC_AI[5]) || (state.tox >= 1 && DLC_AI[4]) || DLC_AI[1]);
+        if (chosen) {
+          vk.dlcCast = [chosen.id];
+          castDlc(chosen);
+          rec.acts.push(`Bước 4 (DLC): Phóng ${chosen.id} (${chosen.name})`);
+          logStep(`⑤ Phóng thẻ đột biến ${chosen.id}: ${chosen.name}.`, "vk");
+        }
+        if (diff === "expert" && state.vkField[0] && state.vkField[0].hp < state.vkField[0].maxHp) {
+          state.vkField[0].hp += 1;
+          rec.acts.push(`Bước 5 (Chuyên gia): ${state.vkField[0].id} hồi +1 HP`);
+          logStep(`⑥ [Chuyên gia] ${state.vkField[0].id} tự phục hồi +1 HP.`, "vk");
+        }
+        logStep("🏁 KẾT THÚC LƯỢT MÁY (VK).", "vk");
+      } else {
+        // Máy cầm phe BS
+        logStep(`🤖 BẮT ĐẦU LƯỢT MÁY (BS ${state.activeDoc} · ${diffLabel})`, "bs");
+        const bs = state.bsSlots[state.activeDoc];
+        bs.rolls = 0; bs.hardDone = false; bs.dice = freshDice(BS_FACES);
+
+        while (bs.rolls < 3) {
+          bs.rolls += 1;
+          bs.dice.forEach((d) => {
+            if (!d.locked) {
+              d.label = pick(BS_FACES);
+              if (isHard(d.label)) d.locked = true;
+            }
+          });
+          const rollDetail = `Đổ lần ${bs.rolls}/3: ${bs.dice.map((d) => `${d.label.split(" ")[0]}${d.locked ? "🔒" : ""}`).join(" · ")}`;
+          rec.rolls.push(rollDetail);
+          logStep(`① ${rollDetail}`, "bs");
+          if (cnt(bs.dice, "6 ·") >= 3) { bs.rolls = 3; break; }
+          bs.dice.forEach((d) => { if (/^[123]\s·/.test(d.label)) d.locked = true; });
+        }
+        snapBs(bs);
+        rec.sum = `BS (${diffLabel}) · LAB:${bs.lab} COMBO:${bs.combo} TEAM:${bs.team}`;
+
+        if (bs.lab >= 2 && state.vkField[0]?.armor > 0) {
+          bs.lab -= 2; state.vkField[0].armor -= 1;
+          rec.acts.push("Bước 2 (LAB): Gỡ 1 Giáp VK");
+          logStep(`② Dùng 2 mặt LAB gỡ 1 Giáp trên ${state.vkField[0].id}.`, "bs");
+        }
+        while (bs.lab >= 1) {
+          bs.lab -= 1;
+          const d = pick([...DRUGS, ...SUPPORTS]);
+          curHand().push({ id: d.id, name: d.name, dmg: d.dmg || 0, note: d.effect, selected: false });
+          rec.acts.push(`Bước 2 (LAB): Rút ${d.id}`);
+          logStep(`② Cấy mẫu LAB rút thêm thẻ ${d.id} (${d.name}).`, "bs");
+        }
+        if (bs.team >= 1) {
+          const weak = Object.entries(state.organs).sort((a, b) => a[1] - b[1])[0][0];
+          state.organs[weak] = Math.min(2000, state.organs[weak] + 200);
+          rec.acts.push(`Bước 3 (TEAM): Hồi +200 LP ${weak}`);
+          logStep(`③ Hội chẩn TEAM hồi +200 LP cho ${weak}.`, "bs");
+        }
+        const coreCast = window.V61_CASTCORE;
+        if (coreCast && state.vkField[0]) {
+          state.selectedVk = 0;
+          const drugs = curHand().filter((c) => !coreCast.isSup(c)).sort((a, b) => (b.dmg || 0) - (a.dmg || 0));
+          const toPlay = drugs.slice(0, diff === "intern" ? 1 : 2);
+          if (toPlay.length) {
+            curHand().forEach((c) => { c.selected = false; });
+            toPlay.forEach((c) => { c.selected = true; });
+            const used = coreCast.castSelected();
+            if (used) {
+              rec.acts.push(`Bước 4 (Phóng bài): ${used.join(" + ")}`);
+              logStep(`④ Phóng phác đồ ${used.join(" + ")} tấn công mục tiêu.`, "bs");
+            }
+          }
+        }
+        logStep("🏁 KẾT THÚC LƯỢT MÁY (BS).", "bs");
+      }
+      state.aiHistory.unshift(rec);
+    } finally {
+      state.aiRunning = false;
+    }
+  };
+})();
+</script>
+
+
+<!-- ===== KHUNG 4/5: ĐỘ KHÓ, ĐIỂM THƯỞNG & THÀNH TÍCH EVENT ===== -->
+<script>
+(() => {
+  const core = window.V61;
+  if (!core) return;
+  const { $, state, log, render, SUPPORTS } = core;
+
+  const SAVE_KEY = "biomecha_v64_career";
+  const defaultCareer = () => ({ points: 0, wins: 0, streak: 0, totalKills: 0, events: {}, unlocks: {} });
+  let career = defaultCareer();
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) career = { ...defaultCareer(), ...JSON.parse(raw) };
+  } catch (e) {}
+
+  window.V64_CAREER = {
+    get: () => career,
+    reset: () => { career = defaultCareer(); saveCareer(); },
+    EVENTS: [
+      { id: "ev_first_win", name: "Ca trực đầu tiên", desc: "Giành chiến thắng 1 trận bất kỳ.", reward: 100 },
+      { id: "ev_expert_win", name: "Bàn tay vàng Chuyên gia", desc: "Thắng ở độ khó Chuyên gia.", reward: 300 },
+      { id: "ev_perfect_org", name: "Bảo toàn nội tạng", desc: "Thắng trận mà không để sập cơ quan nào.", reward: 200 },
+      { id: "ev_crab_slayer", name: "Khắc tinh Đa kháng", desc: "Tiêu diệt CRAB (M09) hoặc MDR-TB (M12).", reward: 180 },
+      { id: "ev_streak_3", name: "Chuỗi trực bất bại", desc: "Đạt chuỗi thắng 3 trận liên tiếp.", reward: 250 },
+      { id: "ev_10_kills", name: "Chuyên gia Diệt khuẩn", desc: "Tích lũy tiêu diệt đủ 10 tác nhân gây bệnh.", reward: 150 }
+    ],
+    UNLOCKS: [
+      { id: "ul_extra_sup", name: "Phác đồ Tiếp viện (+1 Lá)", cost: 300, desc: "Nhận thêm 1 thẻ Hỗ trợ (S01–S06) đầu mỗi ván." },
+      { id: "ul_hand_cap", name: "Mở rộng Khay Thuốc (+1 Trần)", cost: 700, desc: "Tăng trần giữ bài trên tay từ 5 lên 6 lá." },
+      { id: "ul_auto_target", name: "Radar Tầm soát Mục tiêu", cost: 1200, desc: "Tự khóa mục tiêu đầu sân & +100 LP mỗi cơ quan đầu trận." }
+    ]
+  };
+
+  const updateBadge = () => {
+    const el = $("topScoreText");
+    if (el) el.textContent = `${career.points.toLocaleString("vi-VN")} Đ`;
+  };
+  const saveCareer = () => {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(career)); } catch (e) {}
+    updateBadge();
+  };
+  window.V64_CAREER.save = saveCareer;
+
+  let matchRecorded = false;
+  const origStartMatch = window.V61_FLOW.startMatch;
+  window.V61_FLOW.startMatch = (preset) => {
+    matchRecorded = false;
+    document.body.classList.remove("match-over");
+    if ($("matchOutcomeBanner")) $("matchOutcomeBanner").hidden = true;
+
+    const CFG_TO_MODE = { bs_vk: "PVP", "2bs_ai": "AI_VK", vk_ai: "AI_BS" };
+    const chosenCfgMode = $("v6ModeSelect").value;
+    if (CFG_TO_MODE[chosenCfgMode]) {
+      state.playMode = CFG_TO_MODE[chosenCfgMode];
+      $("playModeSelect").value = state.playMode;
+    }
+
+    origStartMatch(preset);
+
+    const diff = $("difficultySelect")?.value || "resident";
+    state.difficulty = diff;
+    if (diff === "intern") {
+      state.vkField.forEach((v) => { v.hp = Math.max(5, v.hp - 2); v.maxHp = v.hp; v.armor = Math.max(0, v.armor - 1); });
+    } else if (diff === "expert") {
+      state.vkField.forEach((v) => { v.hp += 2; v.maxHp += 2; v.armor = Math.min(3, v.armor + 1); });
+      state.cfg.k = Math.max(state.cfg.k, 38);
+    }
+
+    if (career.unlocks.ul_hand_cap) {
+      state.cfg.handCap = Math.max(state.cfg.handCap, 6);
+      if ($("cfgHandCap")) $("cfgHandCap").value = state.cfg.handCap;
+    }
+    if (career.unlocks.ul_extra_sup && !state.fixedHand) {
+      const sup = SUPPORTS[Math.floor(Math.random() * 6)];
+      state.handA.push({ id: sup.id, name: sup.name, dmg: 0, note: `${sup.effect} [Mở khóa]`, selected: false });
+      log(`Mở khóa Tiếp viện: nhận thêm ${sup.id} (${sup.name}).`);
+    }
+    if (career.unlocks.ul_auto_target) {
+      state.selectedVk = 0;
+      Object.keys(state.organs).forEach((k) => { state.organs[k] = Math.min(2000, state.organs[k] + 100); });
+      log("Radar Tầm soát: tự khóa mục tiêu VK & +100 LP cơ quan.");
+    }
+    core.render();
+  };
+
+  const recordMatch = (isWin) => {
+    if (matchRecorded) return;
+    matchRecorded = true;
+    const mult = { intern: 1.0, resident: 1.5, expert: 2.5 }[state.difficulty || "resident"] || 1.0;
+    const downOrgans = Object.values(state.organs).filter((v) => v <= 0).length;
+    career.totalKills += state.kills;
+
+    const triggerEv = (id) => {
+      const def = window.V64_CAREER.EVENTS.find((e) => e.id === id);
+      if (!def) return 0;
+      career.events[id] = (career.events[id] || 0) + 1;
+      log(`🎖️ ĐẠT EVENT [${def.name}]: +${def.reward} điểm!`);
+      return def.reward;
+    };
+
+    let earned = state.kills * 25;
+    if (isWin) {
+      career.wins += 1; career.streak += 1;
+      earned += Math.round((150 + Math.max(0, 10 - state.turn) * 15) * mult);
+      earned += triggerEv("ev_first_win");
+      if (state.difficulty === "expert") earned += triggerEv("ev_expert_win");
+      if (downOrgans === 0) earned += triggerEv("ev_perfect_org");
+      if (career.streak >= 3) earned += triggerEv("ev_streak_3");
+    } else {
+      career.streak = 0; earned = Math.round(earned * 0.5);
+    }
+    if (career.totalKills >= 10) earned += triggerEv("ev_10_kills");
+    if (/Tiêu diệt (M09|M12)/i.test($("battleLog")?.textContent || "")) earned += triggerEv("ev_crab_slayer");
+
+    career.points += earned;
+    saveCareer();
+    log(`🏆 Tổng kết: ${isWin ? "THẮNG" : "THUA"} (x${mult}) → +${earned} điểm (Tổng: ${career.points} Đ).`);
+  };
+
+  document.addEventListener("click", () => {
+    setTimeout(() => {
+      const b = $("matchOutcomeBanner");
+      if (b && !b.hidden && !matchRecorded) recordMatch(($("matchOutcomeText")?.textContent || "").startsWith("THẮNG"));
+    }, 30);
+  });
+})();
+</script>
+
+<!-- ===== KHUNG 5/5: THANH CÔNG CỤ ĐỘ KHÓ & CỬA HÀNG MỞ KHÓA ===== -->
+<script>
+(() => {
+  const core = window.V61;
+  const mgr = window.V64_CAREER;
+  if (!core || !mgr) return;
+  const { $, state, log, render } = core;
+
+  const renderCareerModal = () => {
+    const career = mgr.get();
+    $("v64SummaryBar").innerHTML =
+      `<strong>Điểm khả dụng: ${career.points.toLocaleString("vi-VN")} Đ</strong> · ` +
+      `Trận thắng: ${career.wins} · Chuỗi thắng: ${career.streak} · Tổng VK diệt: ${career.totalKills}`;
+
+    $("v64UnlockList").innerHTML = mgr.UNLOCKS.map((u) => {
+      const owned = Boolean(career.unlocks[u.id]);
+      const canBuy = !owned && career.points >= u.cost;
+      return `<div class="ach-card ${owned ? "unlocked" : ""}">` +
+        `<strong>${u.name}</strong><span class="ach-status" style="color:${owned ? "#2dd4bf" : "#fbbf24"};">${owned ? "ĐÃ MỞ KHÓA" : u.cost + " Đ"}</span>` +
+        `<div style="color:#9ec0d4;margin:4px 0 8px;">${u.desc}</div>` +
+        (owned ? "" : `<button type="button" data-unlock="${u.id}" ${canBuy ? "" : "disabled"}>${canBuy ? "Mở khóa ngay" : "Chưa đủ điểm"}</button>`) +
+        `</div>`;
+    }).join("");
+
+    $("v64EventList").innerHTML = mgr.EVENTS.map((ev) => {
+      const count = career.events[ev.id] || 0;
+      return `<div class="ach-card ${count > 0 ? "done" : ""}">` +
+        `<strong>${ev.name}</strong><span class="ach-status" style="color:${count > 0 ? "#22d3ee" : "#64748b"};">${count > 0 ? `Đạt ${count} lần (+${ev.reward}Đ)` : `+${ev.reward} Đ`}</span>` +
+        `<div style="color:#9ec0d4;margin-top:4px;">${ev.desc}</div></div>`;
+    }).join("");
+  };
+
+  const toolbar = $("v2Toolbar");
+  if (toolbar && !$("difficultySelect")) {
+    const diffSelect = document.createElement("select");
+    diffSelect.id = "difficultySelect";
+    diffSelect.innerHTML =
+      `<option value="intern">Độ khó: Tập sự (x1.0 điểm)</option>` +
+      `<option value="resident" selected>Độ khó: Nội trú (x1.5 điểm)</option>` +
+      `<option value="expert">Độ khó: Chuyên gia (x2.5 điểm)</option>`;
+
+    const careerBtn = document.createElement("button");
+    careerBtn.type = "button";
+    careerBtn.id = "btnOpenCareer";
+    careerBtn.className = "v64-badge";
+    careerBtn.innerHTML = `🏆 <span id="topScoreText">${mgr.get().points.toLocaleString("vi-VN")} Đ</span> · Thành tích &amp; Mở khóa`;
+
+    const modeSel = $("playModeSelect");
+    if (modeSel) {
+      modeSel.insertAdjacentElement("afterend", diffSelect);
+      diffSelect.insertAdjacentElement("afterend", careerBtn);
+    } else {
+      toolbar.append(diffSelect, careerBtn);
+    }
+
+    state.difficulty = "resident";
+    diffSelect.onchange = () => {
+      state.difficulty = diffSelect.value;
+      const names = { intern: "Tập sự", resident: "Nội trú", expert: "Chuyên gia" };
+      log(`Đã đổi độ khó sang: ${names[state.difficulty]}.`);
+      render();
+    };
+    careerBtn.onclick = () => { renderCareerModal(); $("v64CareerModal").showModal(); };
+  }
+
+  $("v64UnlockList").onclick = (e) => {
+    const btn = e.target.closest("[data-unlock]");
+    if (!btn) return;
+    const career = mgr.get();
+    const item = mgr.UNLOCKS.find((x) => x.id === btn.dataset.unlock);
+    if (!item || career.unlocks[item.id] || career.points < item.cost) return;
+    career.points -= item.cost;
+    career.unlocks[item.id] = true;
+    mgr.save();
+    log(`🔓 Đã mở khóa tính năng: ${item.name}! (Áp dụng từ ván kế tiếp)`);
+    renderCareerModal();
+  };
+
+  $("btnCloseCareer").onclick = () => $("v64CareerModal").close();
+  $("btnResetCareer").onclick = () => { mgr.reset(); renderCareerModal(); log("Đã đặt lại dữ liệu thành tích & mở khóa."); };
+
+  // Gắn lại sự kiện Nạp ván mới & Kết thúc lượt an toàn
+  $("btnNewMatch").onclick = () => window.V61_FLOW.startMatch($("v2RuleOption").value);
+  $("btnApplyAllRules").onclick = () => { window.V61_FLOW.startMatch($("v2RuleOption").value); $("v6RuleOptionsModal").close(); };
+  if ($("btnOutcomeRestart")) $("btnOutcomeRestart").onclick = () => window.V61_FLOW.startMatch($("v2RuleOption").value);
+
+  const origEndTurn = $("btnEndTurn").onclick;
+  const safeEndTurn = () => {
+    if (document.body.classList.contains("match-over")) return;
+    if (typeof origEndTurn === "function") origEndTurn();
+    core.render();
+  };
+  $("btnEndTurn").onclick = safeEndTurn;
+  $("btnEndTurnR").onclick = safeEndTurn;
+  $("btnRunProAiNow").onclick = safeEndTurn;
+
+  core.render();
+})();
+</script>
+
+<!-- ===== KHUNG BỔ SUNG: CHẾ ĐỘ 1 BS A (NGƯỜI) VS VK (MÁY) ===== -->
+<script>
+(() => {
+  const core = window.V61;
+  if (!core) return;
+  const { $, state, log, render } = core;
+
+  // 1. Thêm tùy chọn "1 BS A (Người) vs VK (Máy)" vào cả 2 menu chọn chế độ
+  const topSel = $("playModeSelect");
+  if (topSel && !topSel.querySelector('option[value="AI_VK_1BS"]')) {
+    const opt = document.createElement("option");
+    opt.value = "AI_VK_1BS";
+    opt.textContent = "Chế độ: 1 BS A (Người) vs VK (Máy)";
+    topSel.insertBefore(opt, topSel.children[1] || null);
+  }
+
+  const modalSel = $("v6ModeSelect");
+  if (modalSel && !modalSel.querySelector('option[value="1bs_ai"]')) {
+    const opt = document.createElement("option");
+    opt.value = "1bs_ai";
+    opt.textContent = "1 BS A (Người) vs VK AI (Đơn độc lập)";
+    modalSel.insertBefore(opt, modalSel.firstChild);
+  }
+
+  // 2. Xử lý chuyển đổi chế độ 1 BS A vs VK Máy
+  const apply1BsMode = () => {
+    state.playMode = "AI_VK";
+    state.cfg.mode = "1bs_ai";
+    state.activeDoc = "A";
+    state.trayB = [];
+    if (topSel) topSel.value = "AI_VK_1BS";
+    if (modalSel) modalSel.value = "1bs_ai";
+    log("Đã chuyển sang chế độ: 1 BS A (Người) vs VK (Máy) — Chỉ sử dụng Bác sĩ A.");
+    render();
+  };
+
+  if (topSel) {
+    const prevTopChange = topSel.onchange;
+    topSel.onchange = (e) => {
+      if (topSel.value === "AI_VK_1BS") return apply1BsMode();
+      if (typeof prevTopChange === "function") prevTopChange(e);
+    };
+  }
+
+  if (modalSel) {
+    const prevModalChange = modalSel.onchange;
+    modalSel.onchange = (e) => {
+      if (modalSel.value === "1bs_ai") return apply1BsMode();
+      if (typeof prevModalChange === "function") prevModalChange(e);
+    };
+  }
+
+  // 3. Cập nhật hiển thị giao diện riêng cho chế độ 1 BS A
+  const prevRender = core.render;
+  core.render = () => {
+    prevRender();
+    const is1Bs = state.cfg.mode === "1bs_ai";
+    if (is1Bs) {
+      state.activeDoc = "A";
+      // Giữ dropdown ngoài thanh công cụ hiển thị đúng tên chế độ 1 BS A
+      if (topSel && state.playMode === "AI_VK") topSel.value = "AI_VK_1BS";
+
+      // Ẩn các nút và thông tin của Bác sĩ B & Khay B
+      $("btnSwapDoctor").hidden = true;
+      $("btnPickTrayB").hidden = true;
+      $("btnFinishDoctorShift").hidden = true;
+      $("btnTeamTrayB").disabled = true;
+      if ($("trayBBox")) $("trayBBox").textContent = "Chế độ đơn 1 BS A (Khay B tắt)";
+      if ($("doctorBBox")) $("doctorBBox").textContent = "";
+
+      // Ẩn ngăn bên phải của Khay B nếu có khung chia đôi
+      const dualWrap = $("dualDoctorTrays");
+      if (dualWrap && dualWrap.children[1]) {
+        dualWrap.children[1].hidden = true;
+        dualWrap.style.gridTemplateColumns = "1fr";
+      }
+    } else {
+      const dualWrap = $("dualDoctorTrays");
+      if (dualWrap && dualWrap.children[1]) {
+        dualWrap.children[1].hidden = false;
+        dualWrap.style.gridTemplateColumns = "";
+      }
+    }
+  };
+
+  // 4. Đảm bảo Nạp ván mới giữ nguyên chế độ 1 BS A nếu đang chọn
+  const prevStart = window.V61_FLOW.startMatch;
+  window.V61_FLOW.startMatch = (preset) => {
+    const want1Bs = modalSel?.value === "1bs_ai" || topSel?.value === "AI_VK_1BS";
+    prevStart(preset);
+    if (want1Bs) {
+      state.playMode = "AI_VK";
+      state.cfg.mode = "1bs_ai";
+      state.activeDoc = "A";
+      if (topSel) topSel.value = "AI_VK_1BS";
+      if (modalSel) modalSel.value = "1bs_ai";
+      core.render();
+    }
+  };
+
+  core.render();
+})();
+</script>
+
+<!-- ===== KHUNG Y KHOA 1/3: DỮ LIỆU VI SINH & LÂM SÀNG (M01-M14) ===== -->
+<script>
+(() => {
+  window.V64_MED_AGENTS = {
+    M01: {
+      tax: "Gram (+) · Cầu khuẩn tụ đám",
+      badgeColor: "#3b82f6",
+      clinic: "Nhiễm khuẩn da – mô mềm, viêm phổi, nhiễm khuẩn huyết, viêm nội tâm mạc (nhạy Methicillin).",
+      target: "Vách Peptidoglycan dày (PBP1, PBP2, PBP3 nhạy Beta-lactam)."
+    },
+    M02: {
+      tax: "Gram (+) · Cầu khuẩn (gen mecA)",
+      badgeColor: "#6366f1",
+      clinic: "Nhiễm khuẩn bệnh viện/cộng đồng nặng, viêm phổi hoại tử, nhiễm khuẩn huyết kháng toàn bộ Beta-lactam (trừ Ceftaroline).",
+      target: "Biến đổi PBP2a giảm ái lực Beta-lactam; nhạy Glycopeptide (D-Ala-D-Ala) & Oxazolidinone (50S)."
+    },
+    M03: {
+      tax: "Gram (+) · Cầu khuẩn đường ruột",
+      badgeColor: "#3b82f6",
+      clinic: "Nhiễm khuẩn tiết niệu, nhiễm khuẩn ổ bụng, viêm nội tâm mạc bán cấp.",
+      target: "Đề kháng tự nhiên với Cephalosporin; nhạy Aminopenicillin (D01) gắn PBP4/PBP5."
+    },
+    M04: {
+      tax: "Gram (-) · Trực khuẩn không lên men",
+      badgeColor: "#ec4899",
+      clinic: "Viêm phổi thở máy (VAP), nhiễm khuẩn vết bỏng, nhiễm khuẩn huyết ở người suy giảm miễn dịch; tiết Exotoxin A.",
+      target: "Màng ngoài tính thấm thấp + bơm đẩy ngược; cần Beta-lactam kháng trực khuẩn mủ xanh."
+    },
+    M05: {
+      tax: "Không vách tế bào (Mollicutes)",
+      badgeColor: "#a855f7",
+      clinic: "Viêm phổi không điển hình cộng đồng, ho khan kéo dài, biểu hiện ngoài phổi.",
+      target: "Không có vách Peptidoglycan (kháng hoàn toàn Beta-lactam & Vancomycin); nhạy Macrolide đánh vào 50S."
+    },
+    M06: {
+      tax: "Gram (-) · Trực khuẩn đường ruột (ESBL+)",
+      badgeColor: "#ec4899",
+      clinic: "Nhiễm khuẩn tiết niệu phức tạp, nhiễm khuẩn huyết từ đường tiêu hóa/mật.",
+      target: "Tiết men ESBL thủy phân Penicillin & Cephalosporin thế hệ 3; Carbapenem bền vững với ESBL."
+    },
+    M07: {
+      tax: "Gram (-) · Trực khuẩn (men KPC - Serine)",
+      badgeColor: "#e11d48",
+      clinic: "Nhiễm khuẩn bệnh viện nguy kịch (VAP, nhiễm khuẩn huyết), tỷ lệ tử vong cao.",
+      target: "Tiết Carbapenemase nhóm A (KPC); bị ức chế bởi Avibactam (D09) và Vaborbactam (D11)."
+    },
+    M08: {
+      tax: "Gram (-) · Trực khuẩn (men MBL / NDM)",
+      badgeColor: "#e11d48",
+      clinic: "Nhiễm khuẩn đa kháng ICU cực kỳ khó trị; kháng cả Carbapenem lẫn Avibactam đơn độc.",
+      target: "Men Metallo-beta-lactamase (chứa Zn2+) không thủy phân Aztreonam (D10), nhưng cần Avibactam (D09) bảo vệ D10 khỏi ESBL đi kèm."
+    },
+    M09: {
+      tax: "Gram (-) · Cầu trực khuẩn (CRAB)",
+      badgeColor: "#e11d48",
+      clinic: "Viêm phổi thở máy ICU, nhiễm khuẩn huyết liên quan catheter, tạo màng sinh học (Biofilm) dày.",
+      target: "Màng ngoài LPS biến đổi + men OXA; nhạy Polymyxin (phá màng LPS), Tigecycline (30S), Cefiderocol."
+    },
+    M10: {
+      tax: "Gram (-) · Trực khuẩn (CRPA)",
+      badgeColor: "#e11d48",
+      clinic: "Nhiễm khuẩn bệnh viện nặng, viêm phổi hoại tử, tiết độc tố hệ thống tiết type III.",
+      target: "Mất kênh porin OprD + tăng bơm đẩy; nhạy Cefiderocol (vận chuyển qua kênh sắt)."
+    },
+    M11: {
+      tax: "Trực khuẩn Kháng cồn – Kháng toan (AFB)",
+      badgeColor: "#f59e0b",
+      clinic: "Lao phổi (ho khạc đờm kéo dài, sốt về chiều, sụt cân) và lao ngoài phổi.",
+      target: "Vách giàu Mycolic acid & Arabinogalactan; cần phối hợp thuốc ức chế tổng hợp Mycolic acid (D15) và RNA polymerase (D16)."
+    },
+    M12: {
+      tax: "Trực khuẩn Kháng cồn – Toan đa kháng (MDR-TB)",
+      badgeColor: "#d97706",
+      clinic: "Lao kháng đồng thời Isoniazid và Rifampicin, điều trị kéo dài, nguy cơ suy hô hấp.",
+      target: "Đột biến gen katG/inhA và rpoB; cần thuốc ức chế ATP synthase (Bedaquiline D19) & Linezolid (50S)."
+    },
+    M13: {
+      tax: "Vi nấm men · Nấm xâm lấn (Candida spp.)",
+      badgeColor: "#14b8a6",
+      clinic: "Nhiễm nấm máu (Candidemia), nhiễm nấm nội tạng trên bệnh nhân đặt catheter/dùng kháng sinh phổ rộng.",
+      target: "Vách chứa (1,3)-β-D-glucan (đích của Caspofungin D22) và màng Ergosterol (đích của Azole/Amphotericin B)."
+    },
+    M14: {
+      tax: "Vi nấm sợi · Nấm xâm lấn (Aspergillus spp.)",
+      badgeColor: "#14b8a6",
+      clinic: "Viêm phổi xâm lấn (dấu hiệu quầng sáng trên CT), xâm lấn mạch máu gây nhồi máu phổi và áp-xe não.",
+      target: "Màng tế bào chứa Ergosterol; Voriconazole (D23) ức chế men 14α-demethylase tổng hợp Ergosterol."
+    }
+  };
+})();
+</script>
+
+<!-- ===== KHUNG Y KHOA 2/3: CƠ CHẾ TÁC ĐỘNG THUỐC LÊN THÀNH PHẦN VK (D01-D24) ===== -->
+<script>
+(() => {
+  window.V64_MED_DRUGS = {
+    D01: { group: "Aminopenicillin", target: "Vách tế bào (PBP)", mech: "Gắn vào PBP4/PBP5 của E. faecalis (M03), ức chế liên kết chéo Peptidoglycan." },
+    D02: { group: "Penicillin kháng Penicillinase", target: "Vách tế bào (PBP)", mech: "Kháng được men beta-lactamase của tụ cầu vàng MSSA (M01), phá hủy vách Peptidoglycan." },
+    D03: { group: "Cephalosporin thế hệ 1", target: "Vách tế bào (PBP1/PBP2)", mech: "Diệt khuẩn mạnh trên cầu khuẩn Gram (+) nhạy Methicillin (M01) nhờ ái lực cao với PBP." },
+    D04: { group: "Glycopeptide", target: "Tiền chất vách (D-Ala-D-Ala)", mech: "Gắn vào đầu tận D-Ala-D-Ala của chuỗi pentapeptide, chặn kéo dài Peptidoglycan ở MRSA (M02)." },
+    D05: { group: "Oxazolidinone", target: "Ribosome 50S", mech: "Gắn vào tiểu đơn vị 50S (vị trí 23S rRNA), ngăn tạo phức hợp khởi đầu dịch mã protein ở Gram (+)." },
+    D06: { group: "Fluoroquinolone", target: "DNA Gyrase & Topoisomerase IV", mech: "Ức chế tháo xoắn và nhân đôi DNA vi khuẩn; thấm tốt qua màng ngoài Gram (-)." },
+    D07: { group: "Macrolide", target: "Ribosome 50S", mech: "Gắn tiểu đơn vị 50S chặn tổng hợp protein; diệt hiệu quả Mycoplasma (M05) không có vách tế bào." },
+    D08: { group: "Carbapenem", target: "Vách tế bào (PBP2/PBP3)", mech: "Bền vững trước men ESBL (M06), xuyên qua kênh porin màng ngoài Gram (-) gây ly giải tế bào." },
+    D09: { group: "Cephalosporin + Ức chế Beta-lactamase", target: "PBP + Men KPC/OXA-48", mech: "Avibactam bất hoạt men KPC (M07) và ESBL, giải phóng Ceftazidime phá vách Peptidoglycan." },
+    D10: { group: "Monobactam", target: "Vách tế bào (PBP3)", mech: "Không bị thủy phân bởi men Metallo-beta-lactamase NDM (M08); phối hợp D09 để diệt CRE-MBL." },
+    D11: { group: "Carbapenem + Ức chế Boronate", target: "PBP + Men KPC", mech: "Vaborbactam ức chế chuyên biệt serine-carbapenemase KPC (M07), bảo vệ Meropenem diệt khuẩn." },
+    D12: { group: "Polymyxin (Colistin)", target: "Màng ngoài (Lipopolysaccharide - LPS)", mech: "Tương tác tĩnh điện với Lipid A của LPS, làm vỡ tính toàn vẹn màng ngoài vi khuẩn Gram (-); lưu ý độc thận." },
+    D13: { group: "Glycylcycline", target: "Ribosome 30S", mech: "Gắn tiểu đơn vị 30S với ái lực gấp 5 lần Tetracycline, vượt qua cơ chế bơm đẩy ngược của CRAB/CRE." },
+    D14: { group: "Cephalosporin Siderophore", target: "Vách (PBP3) qua kênh sắt", mech: "Gắn kết ion sắt (Fe3+) để 'ngụy trang' đi qua hệ thống vận chuyển sắt vào khoang chu chất diệt CRAB/CRE/CRPA." },
+    D15: { group: "Kháng lao hàng 1 (INH)", target: "Vách Mycolic Acid", mech: "Tiền thuốc được hoạt hóa bởi men KatG, ức chế InhA làm ngừng tổng hợp Mycolic acid của trực khuẩn lao (M11)." },
+    D16: { group: "Rifamycin", target: "RNA Polymerase", mech: "Gắn tiểu đơn vị beta của men RNA polymerase phụ thuộc DNA, chặn phiên mã mRNA của trực khuẩn lao." },
+    D17: { group: "Kháng lao hàng 1 (PZA)", target: "Màng tế bào & Chuyển hóa năng lượng", mech: "Chuyển thành acid pyrazinoic trong môi trường acid của ổ viêm, làm rối loạn điện thế màng trực khuẩn lao." },
+    D18: { group: "Kháng lao hàng 1 (EMB)", target: "Vách Arabinogalactan", mech: "Ức chế men arabinosyl transferase, ngăn tổng hợp lớp Arabinogalactan làm suy yếu vách trực khuẩn lao." },
+    D19: { group: "Diarylquinoline", target: "Men ATP Synthase (c-subunit)", mech: "Ức chế bơm proton của men ATP synthase, làm cạn kiệt năng lượng ATP của trực khuẩn lao đa kháng (M12)." },
+    D20: { group: "Nitroimidazooxazine + Oxazolidinone", target: "Vách Mycolic Acid + Ribosome 50S", mech: "Phối hợp ức chế tổng hợp vách trong điều kiện hiếu/kỵ khí và chặn dịch mã tại 50S diệt MDR-TB (M12)." },
+    D21: { group: "Triazole (kháng nấm)", target: "Màng nấm (Men 14α-demethylase)", mech: "Ức chế tổng hợp Ergosterol làm biến đổi tính thấm màng tế bào nấm men Candida nhạy cảm." },
+    D22: { group: "Echinocandin", target: "Vách tế bào nấm ((1,3)-β-D-glucan)", mech: "Ức chế men β-(1,3)-D-glucan synthase, làm vách tế bào nấm Candida (M13) mất ổn định và vỡ thẩm thấu." },
+    D23: { group: "Triazole phổ rộng", target: "Màng nấm (Ergosterol)", mech: "Ức chế mạnh CYP450 14α-demethylase của nấm sợi, là lựa chọn đầu tay diệt Aspergillus xâm lấn (M14)." },
+    D24: { group: "Polyene", target: "Màng nấm (Gắn trực tiếp Ergosterol)", mech: "Gắn trực tiếp vào Ergosterol tạo các lỗ thủng xuyên màng tế bào nấm; phổ rộng nhưng gây độc thận." }
+  };
+})();
+</script>
+
+<!-- ===== KHUNG Y KHOA 3/3: HIỂN THỊ TRONG THƯ VIỆN & TOOLTIP THẺ BÀI ===== -->
+<style>
+  .med-tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .med-row { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
+  .med-row b { color: #67e8f9; }
+</style>
+
+<script>
+(() => {
+  const core = window.V61;
+  const medA = window.V64_MED_AGENTS || {};
+  const medD = window.V64_MED_DRUGS || {};
+  if (!core) return;
+  const { $, AGENTS, DRUGS, SUPPORTS, COMBOS, DLC_AI, state } = core;
+
+  // 1. Nâng cấp giao diện Thư viện thông số với đầy đủ phân loại vi sinh & cơ chế dược lý
+  const renderMedLibrary = (tab) => {
+    state.libTab = tab;
+    const body = $("v2LibraryBody");
+    if (!body) return;
+
+    if (tab === "agents") {
+      body.innerHTML = AGENTS.map((a) => {
+        const m = medA[a.id] || {};
+        return `
+          <div style="padding:9px;margin-bottom:8px;border-radius:8px;background:#0c212f;border:1px solid #1e3a4c;">
+            <div>
+              <strong style="color:#fda4af;font-size:13px;">${a.id} — ${a.name}</strong>
+              <span style="float:right;font-size:11px;color:#9ec0d4;">HP: ${a.hp} · Giáp: ${a.armor}</span>
+            </div>
+            ${m.tax ? `<div style="margin-top:4px;"><span class="med-tag" style="background:${m.badgeColor || "#0e7490"};">${m.tax}</span></div>` : ""}
+            ${m.clinic ? `<div class="med-row"><b>Đặc điểm lâm sàng:</b> ${m.clinic}</div>` : ""}
+            ${m.target ? `<div class="med-row"><b>Cấu trúc &amp; Đích nhạy cảm:</b> ${m.target}</div>` : ""}
+            <div class="med-row"><b>Ghi chú phác đồ:</b> ${a.effect}</div>
+          </div>`;
+      }).join("");
+      return;
+    }
+
+    if (tab === "drugs") {
+      const uniqueDrugs = DRUGS.filter((d) => !String(d.id).includes("#"));
+      body.innerHTML = uniqueDrugs.map((d) => {
+        const m = medD[d.id] || {};
+        return `
+          <div style="padding:9px;margin-bottom:8px;border-radius:8px;background:#0c212f;border:1px solid #1e3a4c;">
+            <div>
+              <strong style="color:#2dd4bf;font-size:13px;">${d.id} — ${d.name}</strong>
+              <span style="float:right;font-size:11px;color:#fde68a;">DMG cơ bản: ${d.dmg}</span>
+            </div>
+            ${m.group ? `<div style="margin-top:4px;"><span class="med-tag" style="background:#0f766e;">Nhóm: ${m.group}</span> <span class="med-tag" style="background:#1d4ed8;">Đích: ${m.target}</span></div>` : ""}
+            ${m.mech ? `<div class="med-row"><b>Cơ chế tác động lên vi khuẩn:</b> ${m.mech}</div>` : ""}
+            <div class="med-row"><b>Hiệu ứng chiến thuật:</b> ${d.effect}</div>
+          </div>`;
+      }).join("");
+      return;
+    }
+
+    const mapList = { supports: SUPPORTS.filter((s) => !String(s.id).includes("#")), combos: COMBOS, dlc: DLC_AI };
+    body.innerHTML = (mapList[tab] || []).map((it) =>
+      `<div style="padding:7px 0;border-bottom:1px solid #1e3a4c;"><strong>${it.id} — ${it.name}</strong><div>${it.effect}</div></div>`
+    ).join("");
+  };
+
+  $("btnOpenLibrary").onclick = () => {
+    renderMedLibrary(state.libTab || "agents");
+    $("v2LibraryModal").showModal();
+  };
+  document.querySelectorAll("[data-libtab]").forEach((b) => {
+    b.onclick = () => renderMedLibrary(b.dataset.libtab);
+  });
+
+  // 2. Gắn chú thích y khoa trực tiếp lên thẻ bài trên tay & tác nhân trên sân
+  const origRender = core.render;
+  core.render = () => {
+    origRender();
+
+    // Chú thích lên các tác nhân VK trên sân
+    document.querySelectorAll("#vkField [data-vk]").forEach((el) => {
+      const idx = Number(el.dataset.vk);
+      const ag = state.vkField[idx];
+      const m = ag && medA[ag.id];
+      if (m) {
+        el.title = `[${m.tax}]\n• Lâm sàng: ${m.clinic}\n• Đích tác động: ${m.target}`;
+        if (!el.querySelector(".vk-tax-mini")) {
+          const tag = document.createElement("div");
+          tag.className = "vk-tax-mini";
+          tag.style.cssText = `font-size:10px;padding:1px 4px;border-radius:4px;margin:2px 0;background:${m.badgeColor};color:#fff;`;
+          tag.textContent = m.tax.split("·")[0].trim();
+          el.querySelector("strong")?.insertAdjacentElement("afterend", tag);
+        }
+      }
+    });
+
+    // Chú thích cơ chế thuốc khi rê chuột vào lá bài trên tay Bác sĩ
+    const hand = state.activeDoc === "A" ? state.handA : state.handB;
+    document.querySelectorAll("#bsHandBox [data-bshand]").forEach((el) => {
+      const idx = Number(el.dataset.bshand);
+      const card = hand[idx];
+      const code = card && String(card.id).split("#")[0];
+      const m = code && medD[code];
+      if (m) {
+        el.title = `[${m.group}]\n• Đích tác động: ${m.target}\n• Cơ chế: ${m.mech}`;
+      }
+    });
+  };
+
+  core.render();
+})();
+</script>
+
+<!-- ===== KHUNG CẬP NHẬT CHUẨN Y KHOA CDC & BỘ Y TẾ (QĐ 3596/QĐ-BYT) ===== -->
+<script>
+(() => {
+  const core = window.V61;
+  const medA = window.V64_MED_AGENTS || {};
+  const medD = window.V64_MED_DRUGS || {};
+  if (!core) return;
+  const { $, state, log, render } = core;
+
+  // 1. Bổ sung phân tầng mức độ đe dọa CDC (AR Threats 2026) & Giám sát BYT (QĐ 3596/QĐ-BYT)
+  const CDC_TIER = {
+    M01: "Cộng đồng / Bệnh viện · Giám sát WHONET",
+    M02: "CDC: Mối đe dọa Nghiêm trọng (Serious)",
+    M03: "CDC: Mối đe dọa Nghiêm trọng (nhóm Enterococci)",
+    M04: "Giám sát trọng điểm ICU (BYT)",
+    M05: "Viêm phổi không điển hình · Không vách",
+    M06: "CDC: Mối đe dọa Nghiêm trọng (Serious · ESBL)",
+    M07: "CDC: MỐI ĐE DỌA KHẨN CẤP (URGENT · CRE-KPC)",
+    M08: "CDC: MỐI ĐE DỌA KHẨN CẤP (URGENT · CRE-NDM)",
+    M09: "CDC: MỐI ĐE DỌA KHẨN CẤP (URGENT · CRAB)",
+    M10: "CDC: Mối đe dọa Nghiêm trọng (Serious · CRPA)",
+    M11: "Chương trình Chống lao Quốc gia (BYT)",
+    M12: "CDC: Mối đe dọa Nghiêm trọng (Serious · MDR-TB)",
+    M13: "CDC: Nghiêm trọng (Cảnh báo Candida auris ICU)",
+    M14: "CDC: Danh sách Theo dõi (Watch List · Azole-R)"
+  };
+
+  Object.keys(CDC_TIER).forEach((id) => {
+    if (medA[id]) medA[id].cdc = CDC_TIER[id];
+  });
+
+  // 2. Bổ sung thông số Dược động học (PK/PD) cho từng nhóm thuốc
+  const TIME_DEPENDENT = new Set(["D01", "D02", "D03", "D04", "D08", "D09", "D10", "D11", "D14"]);
+  const NEPHROTOXIC = new Set(["D12", "D24"]);
+
+  Object.keys(medD).forEach((id) => {
+    if (TIME_DEPENDENT.has(id)) medD[id].pkpd = "Phụ thuộc thời gian (%T > MIC) — Tối ưu khi truyền kéo dài/liên tục (S06)";
+    else if (NEPHROTOXIC.has(id)) medD[id].pkpd = "Độc tính thận cao (AKI) — Bắt buộc chỉnh liều theo eGFR (S04)";
+    else medD[id].pkpd = "Phụ thuộc nồng độ (Cmax/MIC hoặc AUC/MIC)";
+  });
+
+  // 3. Đồng bộ hiệu ứng thực tế khi phóng thuốc:
+  // - D12 (Colistin) & D24 (Amphotericin B) thực sự cộng +1 Độc thận nếu không có S04
+  // - S06 (Bơm tiêm điện) chỉ cộng +1 DMG cho thuốc phụ thuộc thời gian (%T > MIC)
+  if (window.V61_CASTCORE) {
+    const origCast = window.V61_CASTCORE.castSelected;
+    window.V61_CASTCORE.castSelected = () => {
+      const hand = state.activeDoc === "A" ? state.handA : state.handB;
+      const picked = hand.filter((c) => c.selected);
+      const codes = picked.map((c) => String(c.id).split("#")[0].toUpperCase());
+
+      // Kiểm tra S06 chỉ áp dụng cho Beta-lactam / Vancomycin (%T > MIC)
+      if (state.nextAtkBonus > 0 && codes.length && !codes.some((k) => TIME_DEPENDENT.has(k))) {
+        state.nextAtkBonus = 0;
+        log("PK/PD (BYT): Thuốc không thuộc nhóm phụ thuộc thời gian (%T>MIC), hủy hiệu ứng bơm tiêm điện S06.");
+      }
+
+      const used = origCast();
+      if (used && used.some((k) => NEPHROTOXIC.has(k))) {
+        if (state.toxShield) {
+          log("S04 Chỉnh liều theo eGFR: Đã bảo vệ thận trước Colistin / Amphotericin B.");
+        } else {
+          state.tox = Math.min(2, state.tox + 1);
+          log(`⚠️ Cảnh giác dược (BYT): Dùng thuốc độc thận (${used.filter((k) => NEPHROTOXIC.has(k)).join(", ")}) → +1 Độc thận (${state.tox}/2).`);
+          if (state.tox >= 2) {
+            state.tox = 0;
+            state.bsHp = Math.max(0, state.bsHp - state.cfg.toxPenalty);
+            log(`Đủ 2 Độc thận (AKI): trừ phạt ${state.cfg.toxPenalty} HP gốc BS.`);
+          }
+          render();
+        }
+      }
+      return used;
+    };
+  }
+
+  // 4. Cập nhật hiển thị nhãn CDC & PK/PD trong Tooltip
+  const prevRender = core.render;
+  core.render = () => {
+    prevRender();
+    document.querySelectorAll("#vkField [data-vk]").forEach((el) => {
+      const ag = state.vkField[Number(el.dataset.vk)];
+      const m = ag && medA[ag.id];
+      if (m && m.cdc && !el.title.includes("CDC:")) {
+        el.title += `\n• Phân tầng: ${m.cdc}`;
+      }
+    });
+    const hand = state.activeDoc === "A" ? state.handA : state.handB;
+    document.querySelectorAll("#bsHandBox [data-bshand]").forEach((el) => {
+      const c = hand[Number(el.dataset.bshand)];
+      const code = c && String(c.id).split("#")[0];
+      const m = code && medD[code];
+      if (m && m.pkpd && !el.title.includes("PK/PD:")) {
+        el.title += `\n• PK/PD: ${m.pkpd}`;
+      }
+    });
+  };
+
+  core.render();
+})();
+</script>
+
+<!-- ===== KHUNG BỔ SUNG M15–M16 (URGENT THREATS CDC) & THUỐC ĐẶC TRỊ D25–D26 ===== -->
+<script>
+(() => {
+  const core = window.V61;
+  const medA = window.V64_MED_AGENTS || {};
+  const medD = window.V64_MED_DRUGS || {};
+  if (!core) return;
+  const { AGENTS, DRUGS, COMBOS, state, log, render } = core;
+
+  // 1. Bổ sung M15 (Candida auris) & M16 (Clostridioides difficile) vào danh sách Tác nhân
+  const NEW_AGENTS = [
+    {
+      id: "M15",
+      name: "Candida auris (Siêu nấm đa kháng)",
+      hp: 11,
+      maxHp: 11,
+      armor: 2,
+      effect: "Kháng Fluconazole (D21) & dễ kháng Echinocandin; nhạy D25 hoặc phối hợp D22 + D24."
+    },
+    {
+      id: "M16",
+      name: "Clostridioides difficile (C. diff)",
+      hp: 9,
+      maxHp: 9,
+      armor: 1,
+      effect: "Trực khuẩn Gram (+) sinh nha bào; bùng phát khi lạm dụng kháng sinh phổ rộng; nhạy D26."
+    }
+  ];
+
+  NEW_AGENTS.forEach((ag) => {
+    if (!AGENTS.some((x) => x.id === ag.id)) AGENTS.push(ag);
+  });
+
+  // Cập nhật chú thích vi sinh & lâm sàng chuẩn CDC cho M15, M16
+  medA.M15 = {
+    tax: "Vi nấm men đa kháng · Mối đe dọa Khẩn cấp (CDC)",
+    badgeColor: "#be123c",
+    cdc: "CDC: MỐI ĐE DỌA KHẨN CẤP (URGENT · Pan-resistant Yeast)",
+    clinic: "Nhiễm nấm máu ICU, tỷ lệ tử vong 30–60%, bám dai dẳng trên bề mặt dụng cụ y tế và khó định danh bằng phương pháp thông thường.",
+    target: "Vách (1,3)-β-D-glucan đột biến gen FKS1; nhạy Triterpenoid (D25) ức chế tổng hợp glucan ở vị trí gắn khác biệt."
+  };
+
+  medA.M16 = {
+    tax: "Gram (+) · Trực khuẩn kỵ khí sinh nha bào",
+    badgeColor: "#b45309",
+    cdc: "CDC: MỐI ĐE DỌA KHẨN CẤP (URGENT · Antibiotic-Associated)",
+    clinic: "Tiêu chảy nặng, viêm đại tràng giả mạc, phình đại tràng nhiễm độc sau khi dùng Cephalosporin, Fluoroquinolone (D06) hoặc Carbapenem (D08).",
+    target: "Nha bào kháng cồn 70° (bắt buộc rửa tay bằng xà phòng & nước); nhạy Macrocyclic (Fidaxomicin D26) ức chế RNA polymerase."
+  };
+
+  // 2. Bổ sung D25 & D26 vào danh sách Thuốc
+  const NEW_DRUGS = [
+    {
+      id: "D25",
+      name: "Ibrexafungerp / Rezafungin",
+      dmg: 5,
+      effect: "Kháng nấm thế hệ mới, +2 DMG xuyên Giáp lên Candida auris (M15)."
+    },
+    {
+      id: "D26",
+      name: "Fidaxomicin (đường uống)",
+      dmg: 5,
+      effect: "Đặc trị C. difficile (M16) (+2 DMG), bảo tồn hệ vi sinh đường ruột."
+    }
+  ];
+
+  NEW_DRUGS.forEach((dr) => {
+    if (!DRUGS.some((x) => x.id === dr.id)) DRUGS.push(dr);
+  });
+
+  medD.D25 = {
+    group: "Triterpenoid / Echinocandin thế hệ mới",
+    target: "Vách nấm ((1,3)-β-D-glucan synthase)",
+    pkpd: "Phụ thuộc nồng độ (AUC/MIC) — Hoạt tính mạnh trên chủng kháng Azole & Echinocandin",
+    mech: "Ức chế tổng hợp (1,3)-β-D-glucan tại vị trí gắn không trùng lặp với Caspofungin, vượt qua đột biến kháng thuốc của C. auris (M15)."
+  };
+
+  medD.D26 = {
+    group: "Kháng sinh Macrocyclic phổ hẹp",
+    target: "RNA Polymerase (tiểu đơn vị sigma)",
+    pkpd: "Tác dụng tại chỗ nồng độ rất cao trong lòng đại tràng, ít hấp thu toàn thân",
+    mech: "Ức chế khởi đầu phiên mã RNA của C. difficile (M16) và ngăn hình thành nha bào, giảm tối đa nguy cơ tái phát."
+  };
+
+  // 3. Bổ sung Combo C11 vào danh sách Combo
+  if (!COMBOS.some((c) => c.id === "C11")) {
+    COMBOS.push({
+      id: "C11",
+      name: "D22 + D25",
+      effect: "Phối hợp kháng nấm đa đích diệt Candida auris (M15), +3 DMG & bỏ 1 Giáp."
+    });
+  }
+
+  // 4. Kích hoạt hiệu ứng đặc trị của D25 & D26 khi phóng bài & Cơ chế bùng phát C. difficile (M16)
+  if (window.V61_CASTCORE) {
+    const prevCast = window.V61_CASTCORE.castSelected;
+    window.V61_CASTCORE.castSelected = () => {
+      const hand = state.activeDoc === "A" ? state.handA : state.handB;
+      const picked = hand.filter((c) => c.selected);
+      const target = state.vkField[state.selectedVk >= 0 ? state.selectedVk : 0];
+      const codes = picked.map((c) => String(c.id).split("#")[0].toUpperCase());
+
+      // Thưởng sát thương đặc hiệu khi đánh đúng đích M15 / M16
+      if (target) {
+        if (target.id === "M15" && codes.includes("D25")) {
+          target.armor = Math.max(0, target.armor - 1);
+          state.nextAtkBonus = (state.nextAtkBonus || 0) + 2;
+          log("D25 đặc trị Candida auris (M15): Xuyên 1 Giáp & +2 DMG!");
+        }
+        if (target.id === "M16" && codes.includes("D26")) {
+          state.nextAtkBonus = (state.nextAtkBonus || 0) + 2;
+          log("D26 (Fidaxomicin) đặc trị C. difficile (M16): +2 DMG & ngăn sinh nha bào!");
+        }
+      }
+
+      const used = prevCast();
+
+      // Cơ chế thực tế lâm sàng: Lạm dụng kháng sinh phổ rộng (D06, D08) có 25% nguy cơ kích hoạt bùng phát C. difficile (M16) nếu sân còn chỗ
+      if (used && used.some((k) => k === "D06" || k === "D08") && state.vkField.length < 5 && !state.vkField.some((v) => v.id === "M16")) {
+        if (Math.random() < 0.25) {
+          const m16 = AGENTS.find((x) => x.id === "M16");
+          if (m16) {
+            state.vkField.push({ ...m16 });
+            log("⚠️ Loạn khuẩn do kháng sinh phổ rộng (D06/D08): Bùng phát bội nhiễm Clostridioides difficile (M16) trên sân!");
+          }
+        }
+      }
+
+      render();
+      return used;
+    };
+  }
+
+  render();
+})();
+</script>
+
+<!-- ===== KHUNG CHUẨN HÓA CƠ CHẾ EXO / ENDO THEO ĐẶC TÍNH VI SINH ===== -->
+<script>
+(() => {
+  const core = window.V61;
+  const skills = window.V61_SKILLS;
+  if (!core || !skills) return;
+  const { $, state, log, render, organMode } = core;
+
+  // Phân nhóm nguồn phát độc tố theo y văn vi sinh
+  const EXO_PRODUCERS = new Set(["M01", "M02", "M03", "M04", "M10", "M16"]); // Gram (+) tiết độc tố, P. aeruginosa, C. diff
+  const ENDO_PRODUCERS = new Set(["M04", "M06", "M07", "M08", "M09", "M10"]); // Toàn bộ vi khuẩn Gram (-) có màng ngoài LPS
+
+  const getFieldProducers = (set) => state.vkField.filter((v) => set.has(String(v.id).split("#")[0]));
+
+  // 1. Ghi đè hàm kích hoạt Ngoại độc tố (fireExo) theo đúng nhóm vi sinh
+  skills.fireExo = (base) => {
+    const vk = state.vkSlot;
+    if (!vk.ready || vk.exo < 1 || vk.exoHits >= 2 || vk.virUsed >= state.cfg.virulenceCap) return false;
+
+    const exoList = getFieldProducers(EXO_PRODUCERS);
+    const hasAnyField = state.vkField.length > 0;
+    if (!hasAnyField) {
+      log("⚠️ Sân trống: Không có tác nhân nào để phát động độc lực.");
+      return false;
+    }
+
+    // Chọn tác nhân tiết Exotoxin (ưu tiên tác nhân đang chọn nếu thuộc nhóm EXO)
+    const pickedVk = state.vkField[state.selectedVk];
+    const sourceVk = (pickedVk && EXO_PRODUCERS.has(pickedVk.id)) ? pickedVk : exoList[0];
+
+    vk.exo -= 1;
+    vk.virUsed += 1;
+    const rate = vk.exoHits === 0 ? 1 : 0.5;
+    let dmg = Math.round((typeof base === "number" ? base : Math.max(200, state.cfg.k * 6)) * rate);
+
+    let tagNote = "";
+    if (sourceVk) {
+      // Nhóm tiết Exotoxin điển hình nhận +25% hiệu lực ngoại độc tố
+      dmg = Math.round(dmg * 1.25);
+      tagNote = ` [Nguồn: ${sourceVk.id} tiết Exotoxin +25%]`;
+    } else {
+      // Nhóm không có Exotoxin (ESBL, CRE, Lao, Nấm) chuyển thành xâm lấn mô giảm 30%
+      dmg = Math.round(dmg * 0.7);
+      tagNote = ` [${state.vkField[0].id} không có Exotoxin → Xâm lấn mô -30%]`;
+    }
+
+    if (state.exoHalf) {
+      dmg = Math.round(dmg / 2);
+      state.exoHalf = false;
+      log("S05 Phản đòn Biofilm: Giảm 50% sát thương Ngoại độc tố.");
+    }
+
+    vk.exoHits += 1;
+    state.organs[state.selectedOrgan] = Math.max(0, state.organs[state.selectedOrgan] - dmg);
+    if (!organMode()) state.bsHp = Math.max(0, state.bsHp - dmg);
+    core.setPhase(4);
+    log(`EXO đòn ${vk.exoHits}/2 (${rate * 100}%) → ${state.selectedOrgan}: -${dmg} LP${tagNote}.`);
+    skills.checkOrganSiege();
+    render();
+    return true;
+  };
+
+  // 2. Ghi đè hàm kích hoạt Nội độc tố (fireEndo) — Chỉ kích hoạt khi trên sân có VK Gram (-) chứa LPS
+  skills.fireEndo = () => {
+    const vk = state.vkSlot;
+    if (!vk.ready || vk.endo < 2 || vk.virUsed >= state.cfg.virulenceCap) return false;
+
+    const endoList = getFieldProducers(ENDO_PRODUCERS);
+    if (!endoList.length) {
+      log("⚠️ Y văn vi sinh: Trên sân không có vi khuẩn Gram (-) chứa màng ngoài LPS nên không thể nổ Nội độc tố (ENDO)!");
+      return false;
+    }
+
+    // Tự động lấy tác nhân Gram (-) làm nguồn giải phóng Lipid A (LPS)
+    const pickedVk = state.vkField[state.selectedVk];
+    const sourceVk = (pickedVk && ENDO_PRODUCERS.has(pickedVk.id)) ? pickedVk : endoList[0];
+
+    vk.endo -= 2;
+    vk.virUsed += 1;
+    const dmg = sourceVk.hp * state.cfg.k;
+
+    if (organMode()) {
+      state.organs[state.selectedOrgan] = Math.max(0, state.organs[state.selectedOrgan] - dmg);
+      log(`ENDO [Lipid A từ Gram (-) ${sourceVk.id}: ${sourceVk.hp} HP × ${state.cfg.k}] → ${state.selectedOrgan}: -${dmg} LP.`);
+    } else {
+      state.bsHp = Math.max(0, state.bsHp - dmg);
+      log(`ENDO [Lipid A từ Gram (-) ${sourceVk.id}: ${sourceVk.hp} HP × ${state.cfg.k}]: -${dmg} HP gốc BS.`);
+    }
+
+    core.setPhase(4);
+    skills.checkOrganSiege();
+    render();
+    return true;
+  };
+
+  // Đồng bộ lại tham chiếu trong V61_ACT
+  if (window.V61_ACT) {
+    window.V61_ACT.fireExo = skills.fireExo;
+    window.V61_ACT.fireEndo = skills.fireEndo;
+  }
+
+  // 3. Cập nhật trạng thái nút ENDO/EXO & Gắn nhãn độc tố trên thẻ VK ngoài sân
+  const prevRender = core.render;
+  core.render = () => {
+    prevRender();
+    const vk = state.vkSlot;
+    const lockVk = state.playMode === "AI_VK";
+    const hasEndo = getFieldProducers(ENDO_PRODUCERS).length > 0;
+    const hasExo = getFieldProducers(EXO_PRODUCERS).length > 0;
+
+    // Khóa nút Nội độc tố nếu trên sân toàn Gram (+), Lao hoặc Nấm
+    const endoDisabled = lockVk || !vk.ready || vk.endo < 2 || vk.virUsed >= state.cfg.virulenceCap || !hasEndo;
+    if ($("btnEndotoxinCard")) {
+      $("btnEndotoxinCard").disabled = endoDisabled;
+      $("btnEndotoxinCard").title = hasEndo
+        ? "Kích hoạt Nội độc tố (Lipid A / LPS) từ vi khuẩn Gram (-) trên sân"
+        : "Bị khóa: Trên sân không có vi khuẩn Gram (-) chứa LPS";
+    }
+    if ($("btnVkTriggerEndo")) $("btnVkTriggerEndo").disabled = endoDisabled;
+
+    if ($("btnExotoxinCard")) {
+      $("btnExotoxinCard").title = hasExo
+        ? "Tác nhân tiết Exotoxin trên sân sẽ được cộng +25% sát thương"
+        : "Sân không có chủng tiết Exotoxin (chuyển thành xâm lấn mô -30%)";
+    }
+
+    // Gắn nhãn nhỏ [EXO] / [ENDO-LPS] lên thẻ VK trên sân đấu
+    document.querySelectorAll("#vkField [data-vk]").forEach((el) => {
+      const ag = state.vkField[Number(el.dataset.vk)];
+      if (!ag) return;
+      const isExo = EXO_PRODUCERS.has(ag.id);
+      const isEndo = ENDO_PRODUCERS.has(ag.id);
+      const toxLabel = isExo && isEndo ? "EXO + ENDO" : isExo ? "EXO" : isEndo ? "ENDO (LPS)" : "Xâm lấn mô";
+      const taxEl = el.querySelector(".vk-tax-mini");
+      if (taxEl && !taxEl.textContent.includes("·")) {
+        taxEl.textContent += ` · ${toxLabel}`;
+      }
+    });
+  };
+
+  core.render();
+})();
+</script>
+
+<!-- ===== KHUNG BỔ SUNG 1/2: BẢNG CHÚ THÍCH CÔNG THỨC TÍNH DMG ===== -->
+<style>
+  #dmgCalcPopup {
+    position: fixed;
+    right: 18px;
+    bottom: 72px;
+    z-index: 120;
+    width: min(390px, 92vw);
+    background: rgba(7, 24, 36, 0.96);
+    border: 2px solid #22d3ee;
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: #e2f1f8;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(6px);
+    font-size: 12px;
+  }
+  #dmgCalcPopup.vk-calc {
+    border-color: #fb7185;
+    background: rgba(34, 11, 22, 0.96);
+  }
+  .calc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .calc-close {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #f8fafc;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .calc-close:hover { border-color: #f43f5e; color: #fda4af; }
+  .calc-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+  }
+  .calc-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.25);
+    font-size: 13px;
+    font-weight: 800;
+  }
+</style>
+
+<div id="dmgCalcPopup" hidden>
+  <div class="calc-head">
+    <strong id="dmgCalcTitle">📊 CHI TIẾT TÍNH SÁT THƯƠNG</strong>
+    <button type="button" id="btnCloseDmgCalc" class="calc-close" title="Đóng bảng (hoặc nhấn phím X)">✕</button>
+  </div>
+  <div id="dmgCalcBody"></div>
+</div>
+
+<!-- ===== KHUNG BỔ SUNG 2/2: LOGIC BẢNG TÍNH DMG & THƯỞNG 3 COMBO ===== -->
+<script>
+(() => {
+  const core = window.V61;
+  const skills = window.V61_SKILLS;
+  const castCore = window.V61_CASTCORE;
+  if (!core) return;
+  const { $, state, log, render, DRUGS, SUPPORTS, organMode } = core;
+
+  // 1. Hàm hiển thị & đóng bảng chú thích cách tính DMG
+  const popup = $("dmgCalcPopup");
+  const showCalcBox = (side, title, rows, totalLabel, totalVal) => {
+    if (!popup) return;
+    popup.classList.toggle("vk-calc", side === "vk");
+    $("dmgCalcTitle").textContent = title;
+    $("dmgCalcTitle").style.color = side === "vk" ? "#fda4af" : "#5eead4";
+
+    const rowsHtml = rows.map(([label, val, color]) =>
+      `<div class="calc-row"><span>${label}</span><strong style="color:${color || "#e2f1f8"};">${val}</strong></div>`
+    ).join("");
+
+    $("dmgCalcBody").innerHTML =
+      rowsHtml +
+      `<div class="calc-total"><span>${totalLabel}</span><span style="color:${side === "vk" ? "#fb7185" : "#2dd4bf"};">${totalVal}</span></div>` +
+      `<div style="font-size:10px;color:#94a3b8;margin-top:5px;text-align:right;">Nhấn nút ✕ hoặc phím X trên bàn phím để tắt</div>`;
+    popup.hidden = false;
+  };
+
+  if ($("btnCloseDmgCalc")) {
+    $("btnCloseDmgCalc").onclick = () => { popup.hidden = true; };
+  }
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "x" || e.key === "X" || e.key === "Escape") && popup && !popup.hidden) {
+      popup.hidden = true;
+    }
+  });
+
+  // 2. Đăng ký Event "3 Combo trong 1 trận" vào hệ thống thành tích V6.4
+  if (window.V64_CAREER && Array.isArray(window.V64_CAREER.EVENTS)) {
+    if (!window.V64_CAREER.EVENTS.some((e) => e.id === "ev_3_combos")) {
+      window.V64_CAREER.EVENTS.push({
+        id: "ev_3_combos",
+        name: "Bậc thầy Phối hợp (3 Combo)",
+        desc: "Kích hoạt thành công từ 3 Combo (C01–C11) trong cùng 1 trận đấu.",
+        reward: 220
+      });
+    }
+  }
+
+  // Đặt lại bộ đếm combo mỗi khi nạp ván mới
+  state.matchCombos = 0;
+  state.combo3Rewarded = false;
+  const origStart = window.V61_FLOW.startMatch;
+  window.V61_FLOW.startMatch = (preset) => {
+    origStart(preset);
+    state.matchCombos = 0;
+    state.combo3Rewarded = false;
+    if (popup) popup.hidden = true;
+  };
+
+  const checkTripleComboReward = () => {
+    if (state.matchCombos >= 3 && !state.combo3Rewarded) {
+      state.combo3Rewarded = true;
+      // Thưởng nóng trong trận: Rút thêm 1 thẻ + hồi 300 LP cơ quan yếu nhất
+      const bonusCard = DRUGS[Math.floor(Math.random() * DRUGS.length)];
+      const activeHand = state.activeDoc === "A" ? state.handA : state.handB;
+      activeHand.push({
+        id: bonusCard.id,
+        name: bonusCard.name,
+        dmg: bonusCard.dmg,
+        note: `${bonusCard.effect} [Thưởng 3 Combo]`,
+        selected: false
+      });
+      const weakOrg = Object.entries(state.organs).sort((a, b) => a[1] - b[1])[0][0];
+      state.organs[weakOrg] = Math.min(2000, state.organs[weakOrg] + 300);
+
+      // Cộng điểm thưởng trực tiếp vào Hồ sơ thành tích
+      if (window.V64_CAREER) {
+        const c = window.V64_CAREER.get();
+        c.events.ev_3_combos = (c.events.ev_3_combos || 0) + 1;
+        c.points += 220;
+        window.V64_CAREER.save();
+      }
+      log(`🌟 THƯỞNG ĐẠT 3 COMBO TRONG TRẬN: Rút thêm ${bonusCard.id} (${bonusCard.name}), hồi +300 LP ${weakOrg} & +220 điểm thành tích!`);
+    }
+  };
+
+  // 3. Bắt chi tiết tính DMG khi Phe BS phóng thuốc / Combo
+  if (castCore) {
+    const prevCast = castCore.castSelected;
+    castCore.castSelected = () => {
+      const hand = state.activeDoc === "A" ? state.handA : state.handB;
+      const picked = hand.filter((c) => c.selected);
+      const target = state.vkField[state.selectedVk >= 0 ? state.selectedVk : 0];
+      const combo = castCore.detectCombo(picked);
+
+      // Thu thập thông số trước khi tính
+      const bs = state.bsSlots[state.activeDoc];
+      const ivBefore = Math.min(3, bs.iv || 0);
+      const extraBefore = state.nextAtkBonus || 0;
+      const shieldBefore = state.dmgShield || 0;
+      const armorBefore = target ? target.armor : 0;
+      const hpBefore = target ? target.hp : 0;
+
+      const used = prevCast();
+
+      if (used && target && picked.some((c) => !castCore.isSup(c) || (combo && combo.id === "C10"))) {
+        if (combo) {
+          state.matchCombos = (state.matchCombos || 0) + 1;
+          log(`🔗 Chuỗi Combo trong trận: ${state.matchCombos} / 3.`);
+          checkTripleComboReward();
+        }
+
+        const attackers = picked.filter((c) => !castCore.isSup(c) || (combo && combo.id === "C10"));
+        const raw = attackers.reduce((s, c) => s + (c.dmg || 0), 0);
+        const pierce = attackers.filter((c) => c.fromTray).length * 2;
+        const strip = combo ? (combo.strip || 0) : 0;
+        const effectiveArmor = Math.max(0, armorBefore - strip - pierce);
+        const dealtDmg = hpBefore - target.hp;
+
+        const rows = [
+          [`Mục tiêu (${target.id})`, `HP: ${hpBefore} → ${target.hp}`, "#fde68a"],
+          [`DMG gốc thẻ (${attackers.map((c) => c.id.split("#")[0]).join(" + ")})`, `+${raw}`, "#2dd4bf"]
+        ];
+        if (combo) rows.push([`Thưởng phối hợp (${combo.id})`, combo.bonus ? `+${combo.bonus}` : `Gỡ ${strip} Giáp`, "#f59e0b"]);
+        if (ivBefore > 0) rows.push([`Xúc xắc mặt 1 · IV`, `+${ivBefore}`, "#38bdf8"]);
+        if (extraBefore > 0) rows.push([`Hiệu ứng tăng cường (S06 / Đặc trị)`, `+${extraBefore}`, "#38bdf8"]);
+        if (pierce > 0) rows.push([`Xuyên Giáp từ Khay B`, `+${pierce} (xuyên ${Math.min(armorBefore, pierce)} Giáp)`, "#a78bfa"]);
+        rows.push([`Giáp kháng mục tiêu cản lại`, `−${effectiveArmor} (Giáp gốc: ${armorBefore})`, "#fb7185"]);
+        if (shieldBefore > 0) rows.push([`Khiên Biofilm AI03 chặn`, `−${shieldBefore}`, "#fb7185"]);
+
+        showCalcBox(
+          "bs",
+          `📊 CÔNG THỨC TÍNH DMG · PHE BS (Combo: ${state.matchCombos}/3)`,
+          rows,
+          "SÁT THƯƠNG THỰC TẾ GÂY RA",
+          `${dealtDmg} HP`
+        );
+      }
+      render();
+      return used;
+    };
+  }
+
+  // 4. Bắt chi tiết tính DMG khi Phe VK tung Ngoại độc tố (EXO) & Nội độc tố (ENDO)
+  if (skills) {
+    const prevExo = skills.fireExo;
+    skills.fireExo = (base) => {
+      const org = state.selectedOrgan;
+      const lpBefore = state.organs[org] || 0;
+      const hitNum = (state.vkSlot.exoHits || 0) + 1;
+      const halfBefore = Boolean(state.exoHalf);
+
+      const ok = prevExo(base);
+      if (ok) {
+        const lpAfter = state.organs[org] || 0;
+        const dealt = lpBefore - lpAfter;
+        const baseVal = typeof base === "number" ? base : Math.max(200, state.cfg.k * 6);
+        const rows = [
+          [`Cơ quan đích (${org})`, `LP: ${lpBefore} → ${lpAfter}`, "#fde68a"],
+          [`Sát thương Ngoại độc tố cơ bản`, `${baseVal} LP`, "#fda4af"],
+          [`Hệ số đòn đánh (Lần ${hitNum}/2)`, hitNum === 1 ? "× 100%" : "× 50% (giảm nửa đòn 2)", "#f59e0b"],
+          [`Đặc tính chủng VK trên sân`, dealt > baseVal ? "Có Exotoxin (+25%)" : "Điều chỉnh theo chủng VK", "#38bdf8"]
+        ];
+        if (halfBefore) rows.push([`Thẻ S05 Phản đòn Biofilm`, "÷ 2 (Giảm 50%)", "#2dd4bf"]);
+
+        showCalcBox(
+          "vk",
+          "☣️ CÔNG THỨC NGOẠI ĐỘC TỐ (EXO)",
+          rows,
+          `TỔN THƯƠNG ${org.toUpperCase()}`,
+          `−${dealt} LP`
+        );
+      }
+      return ok;
+    };
+
+    const prevEndo = skills.fireEndo;
+    skills.fireEndo = () => {
+      const org = state.selectedOrgan;
+      const lpBefore = state.organs[org] || 0;
+      const bsHpBefore = state.bsHp;
+
+      const ok = prevEndo();
+      if (ok) {
+        const dealt = organMode() ? (lpBefore - (state.organs[org] || 0)) : (bsHpBefore - state.bsHp);
+        const k = state.cfg.k;
+        const vkHp = Math.round(dealt / Math.max(1, k));
+        const rows = [
+          [`Nguồn giải phóng Lipid A (Gram -)`, `HP hiện tại của VK = ${vkHp}`, "#fda4af"],
+          [`Hệ số độc lực Nội độc tố (k)`, `× ${k}`, "#f59e0b"],
+          [`Mục tiêu chịu sát thương`, organMode() ? `Cơ quan ${org}` : "HP Gốc Bác sĩ", "#fde68a"]
+        ];
+
+        showCalcBox(
+          "vk",
+          "🧫 CÔNG THỨC NỘI ĐỘC TỐ (ENDO = HP × k)",
+          rows,
+          "TỔN THƯƠNG NỘI ĐỘC TỐ",
+          `−${dealt} ${organMode() ? "LP" : "HP"}`
+        );
+      }
+      return ok;
+    };
+
+    if (window.V61_ACT) {
+      window.V61_ACT.fireExo = skills.fireExo;
+      window.V61_ACT.fireEndo = skills.fireEndo;
+    }
+  }
+})();
+</script>
+
+
+
+
+
+
+<!-- ===== KHUNG MECHA-HUD 1/2: BẢNG TÍNH DMG PHONG CÁCH MECHA-BIO ===== -->
+<style>
+  @keyframes mechaPopIn {
+    0% { opacity: 0; transform: translate(-50%, -18px) scale(0.94); }
+    100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  #mechaDmgHud {
+    position: fixed;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    width: min(460px, 94vw);
+    padding: 3px;
+    background: linear-gradient(135deg, #22d3ee, #0ea5e9 45%, #2dd4bf);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    box-shadow: 0 0 28px rgba(34, 211, 238, 0.55), 0 16px 36px rgba(0, 0, 0, 0.85);
+    animation: mechaPopIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  #mechaDmgHud.vk-mode {
+    background: linear-gradient(135deg, #fb7185, #e11d48 45%, #f59e0b);
+    box-shadow: 0 0 28px rgba(244, 63, 94, 0.6), 0 16px 36px rgba(0, 0, 0, 0.85);
+  }
+  .mecha-hud-inner {
+    background:
+      linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px) 0 0 / 18px 18px,
+      linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px) 0 0 / 18px 18px,
+      radial-gradient(circle at top right, rgba(14, 116, 144, 0.35), transparent 60%),
+      #05131d;
+    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+    padding: 12px 16px;
+    color: #e2f1f8;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #mechaDmgHud.vk-mode .mecha-hud-inner {
+    background:
+      linear-gradient(rgba(251, 113, 133, 0.07) 1px, transparent 1px) 0 0 / 18px 18px,
+      linear-gradient(90deg, rgba(251, 113, 133, 0.07) 1px, transparent 1px) 0 0 / 18px 18px,
+      radial-gradient(circle at top right, rgba(159, 18, 57, 0.4), transparent 60%),
+      #160710;
+  }
+  .mecha-hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(34, 211, 238, 0.35);
+    padding-bottom: 7px;
+    margin-bottom: 9px;
+  }
+  #mechaDmgHud.vk-mode .mecha-hud-top { border-bottom-color: rgba(251, 113, 133, 0.4); }
+  .mecha-hud-tag {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #22d3ee;
+  }
+  #mechaDmgHud.vk-mode .mecha-hud-tag { color: #fb7185; }
+  .mecha-hud-close {
+    background: #0f293a;
+    border: 1px solid #22d3ee;
+    color: #e2f1f8;
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #mechaDmgHud.vk-mode .mecha-hud-close { background: #2f0d1b; border-color: #fb7185; }
+  .mecha-hud-close:hover { filter: brightness(1.25); }
+  .mecha-calc-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    margin: 2px 0;
+    background: rgba(255, 255, 255, 0.03);
+    border-left: 2px solid #0ea5e9;
+    font-size: 12px;
+  }
+  #mechaDmgHud.vk-mode .mecha-calc-line { border-left-color: #f43f5e; }
+  .mecha-hud-result {
+    margin-top: 9px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: rgba(34, 211, 238, 0.14);
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 900;
+  }
+  #mechaDmgHud.vk-mode .mecha-hud-result {
+    background: rgba(244, 63, 94, 0.18);
+    border-color: rgba(251, 113, 133, 0.5);
+  }
+  .mecha-hud-hint {
+    margin-top: 6px;
+    text-align: right;
+    font-size: 10px;
+    color: #94a3b8;
+    letter-spacing: 0.3px;
+  }
+</style>
+
+<div id="mechaDmgHud" hidden>
+  <div class="mecha-hud-inner">
+    <div class="mecha-hud-top">
+      <span id="mechaHudTitle" class="mecha-hud-tag">⚡ BIO-SCAN // PHÂN TÍCH SÁT THƯƠNG</span>
+      <button type="button" id="btnCloseMechaHud" class="mecha-hud-close" title="Nhấn phím X để tắt">✕ TẮT [X]</button>
+    </div>
+    <div id="mechaHudBody"></div>
+    <div class="mecha-hud-hint">Bấm nút ✕ hoặc nhấn phím [X] để đóng bảng</div>
+  </div>
+</div>
+
+
+
+<!-- ===== KHUNG MECHA-HUD 2/2: BẮT ĐÒN ĐÁNH TỨC THÌ & THƯỞNG 3 COMBO ===== -->
+<script>
+(() => {
+  const core = window.V61;
+  if (!core) return;
+  const { $, state, log, render, DRUGS, organMode } = core;
+
+  // Ẩn popup cũ nếu có
+  if ($("dmgCalcPopup")) $("dmgCalcPopup").hidden = true;
+
+  const hud = $("mechaDmgHud");
+  const openHud = (side, title, lines, totalLabel, totalText) => {
+    if (!hud) return;
+    hud.classList.toggle("vk-mode", side === "vk");
+    $("mechaHudTitle").textContent = title;
+    $("mechaHudBody").innerHTML =
+      lines.map(([k, v, col]) =>
+        `<div class="mecha-calc-line"><span>${k}</span><strong style="color:${col || "#f8fafc"};">${v}</strong></div>`
+      ).join("") +
+      `<div class="mecha-hud-result"><span>${totalLabel}</span><span style="color:${side === "vk" ? "#fda4af" : "#2dd4bf"};font-size:15px;">${totalText}</span></div>`;
+
+    // Khởi động lại hiệu ứng animation mỗi lần mở
+    hud.hidden = false;
+    hud.style.animation = "none";
+    void hud.offsetWidth;
+    hud.style.animation = "";
+  };
+
+  const closeHud = () => { if (hud) hud.hidden = true; };
+  if ($("btnCloseMechaHud")) $("btnCloseMechaHud").onclick = closeHud;
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "x" || e.key === "X" || e.key === "Escape") && hud && !hud.hidden) {
+      closeHud();
+    }
+  });
+
+  // Đăng ký Event & Thưởng 3 Combo trong trận
+  state.matchCombos = state.matchCombos || 0;
+  state.combo3Rewarded = Boolean(state.combo3Rewarded);
+
+  if (window.V64_CAREER && Array.isArray(window.V64_CAREER.EVENTS)) {
+    if (!window.V64_CAREER.EVENTS.some((e) => e.id === "ev_3_combos")) {
+      window.V64_CAREER.EVENTS.push({
+        id: "ev_3_combos",
+        name: "Bậc thầy Phối hợp (3 Combo)",
+        desc: "Kích hoạt thành công từ 3 Combo (C01–C11) trong cùng 1 trận đấu.",
+        reward: 220
+      });
+    }
+  }
+
+  const check3ComboBonus = () => {
+    if (state.matchCombos >= 3 && !state.combo3Rewarded) {
+      state.combo3Rewarded = true;
+      const bonusCard = DRUGS[Math.floor(Math.random() * DRUGS.length)];
+      const activeHand = state.activeDoc === "A" ? state.handA : state.handB;
+      activeHand.push({
+        id: bonusCard.id,
+        name: bonusCard.name,
+        dmg: bonusCard.dmg,
+        note: `${bonusCard.effect} [Thưởng 3 Combo]`,
+        selected: false
+      });
+      const weakOrg = Object.entries(state.organs).sort((a, b) => a[1] - b[1])[0][0];
+      state.organs[weakOrg] = Math.min(2000, state.organs[weakOrg] + 300);
+
+      if (window.V64_CAREER) {
+        const c = window.V64_CAREER.get();
+        c.events.ev_3_combos = (c.events.ev_3_combos || 0) + 1;
+        c.points += 220;
+        window.V64_CAREER.save();
+      }
+      log(`🌟 THƯỞNG ĐẠT 3 COMBO TRONG TRẬN: Rút thêm ${bonusCard.id} (${bonusCard.name}), hồi +300 LP ${weakOrg} & +220 điểm thành tích!`);
+      render();
+    }
+  };
+
+  // Theo dõi trực tiếp mọi dòng nhật ký mới để bắt 100% các đòn tấn công (BS dùng thuốc, Combo, EXO, ENDO, DLC)
+  const logBox = $("battleLog");
+  if (logBox) {
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          const txt = node.textContent || "";
+
+          // 1. Bắt đòn Phóng thuốc / Combo của Phe BS
+          // VD: "[L1] Combo C01 (D09 + D10) → M08: -15 HP..." hoặc "[L1] D01 tiêu diệt M03! (IV +1)"
+          if (/\] (Combo C\d+|D\d+|S01|COMBO)/.test(txt) && /(→|tiêu diệt)/.test(txt)) {
+            const isCombo = /Combo C\d+/.test(txt);
+            if (isCombo) {
+              state.matchCombos = (state.matchCombos || 0) + 1;
+              check3ComboBonus();
+            }
+            const dmgMatch = txt.match(/-(\d+)\s*HP/);
+            const targetMatch = txt.match(/(?:→|tiêu diệt)\s*(M\d+)/);
+            const detailMatch = txt.match(/[\[(]([^\])]+)[\])]\.?$/);
+            const atkName = txt.replace(/^\[L\d+\]\s*/, "").split(/→|tiêu diệt/)[0].trim();
+
+            const lines = [
+              ["Phác đồ sử dụng", atkName, "#2dd4bf"],
+              ["Mục tiêu tác nhân", targetMatch ? targetMatch[1] : "VK dẫn đầu", "#fde68a"]
+            ];
+            if (detailMatch) {
+              lines.push(["Hệ số cộng hưởng & Giáp", detailMatch[1], "#38bdf8"]);
+            }
+            if (isCombo) {
+              lines.push(["Tiến độ thưởng 3 Combo", `${state.matchCombos} / 3 Combo trong trận`, "#f59e0b"]);
+            }
+
+            openHud(
+              "bs",
+              `⚡ MECHA-SCAN // PHÁC ĐỒ KHÁNG SINH`,
+              lines,
+              "HIỆU QUẢ DIỆT KHUẨN",
+              dmgMatch ? `−${dmgMatch[1]} HP` : "TIÊU DIỆT MỤC TIÊU!"
+            );
+          }
+
+          // 2. Bắt đòn Ngoại độc tố (EXO) của Phe VK
+          if (txt.includes("EXO đòn")) {
+            const dmgMatch = txt.match(/-(\d+)\s*LP/);
+            const orgMatch = txt.match(/→\s*([^:]+):/);
+            const hitMatch = txt.match(/EXO đòn (\d\/2 \([^)]+\))/);
+            const noteMatch = txt.match(/\[([^\]]+)\]/);
+
+            const lines = [
+              ["Cơ quan chịu độc lực", orgMatch ? orgMatch[1].trim() : state.selectedOrgan, "#fde68a"],
+              ["Nhịp độ Ngoại độc tố", hitMatch ? `Đòn ${hitMatch[1]}` : "100% / 50%", "#f59e0b"],
+              ["Đặc tính vi sinh nguồn", noteMatch ? noteMatch[1] : "Exotoxin protein", "#fda4af"]
+            ];
+            openHud(
+              "vk",
+              "☣️ BIO-HAZARD // NGOẠI ĐỘC TỐ (EXO)",
+              lines,
+              "TỔN THƯƠNG CƠ QUAN",
+              dmgMatch ? `−${dmgMatch[1]} LP` : "−200 LP"
+            );
+          }
+
+          // 3. Bắt đòn Nội độc tố (ENDO) của Phe VK
+          if (txt.includes("ENDO [") || txt.includes("ENDO (")) {
+            const dmgMatch = txt.match(/-(\d+)\s*(LP|HP)/);
+            const formulaMatch = txt.match(/[\[(]([^\]]+)[\])]/);
+            const lines = [
+              ["Công thức giải phóng LPS", formulaMatch ? formulaMatch[1] : `HP × ${state.cfg.k}`, "#fda4af"],
+              ["Hệ số nội độc tố (k)", `× ${state.cfg.k}`, "#f59e0b"],
+              ["Đích tác động", organMode() ? state.selectedOrgan : "HP Gốc Bác sĩ", "#fde68a"]
+            ];
+            openHud(
+              "vk",
+              "🧫 BIO-HAZARD // NỘI ĐỘC TỐ (ENDO)",
+              lines,
+              "TỔN THƯƠNG NỘI ĐỘC TỐ",
+              dmgMatch ? `−${dmgMatch[1]} ${dmgMatch[2]}` : "−300 LP"
+            );
+          }
+
+          // 4. Bắt thẻ Đột biến DLC của Phe VK
+          if (txt.includes("DLC AI")) {
+            const dmgMatch = txt.match(/-(\d+)\s*LP/);
+            const dlcName = txt.replace(/^\[L\d+\]\s*/, "").split("→")[0].trim();
+            const orgMatch = txt.match(/→\s*([^:]+):/);
+            openHud(
+              "vk",
+              "🧬 BIO-HAZARD // ĐỘT BIẾN ĐỘC LỰC (DLC)",
+              [
+                ["Thẻ đột biến kích hoạt", dlcName, "#fda4af"],
+                ["Cơ quan bị xâm lấn", orgMatch ? orgMatch[1].trim() : state.selectedOrgan, "#fde68a"]
+              ],
+              "TỔN THƯƠNG ĐỘT BIẾN",
+              dmgMatch ? `−${dmgMatch[1]} LP` : "−200 LP"
+            );
+          }
+        }
+      }
+    });
+    observer.observe(logBox, { childList: true });
+  }
+
+  // Reset bộ đếm combo khi nạp ván mới
+  const hookResetCombo = () => {
+    state.matchCombos = 0;
+    state.combo3Rewarded = false;
+    closeHud();
+  };
+  $("btnNewMatch")?.addEventListener("click", hookResetCombo);
+  $("btnApplyAllRules")?.addEventListener("click", hookResetCombo);
+})();
+</script>
+
+
+</body>
+</html>
